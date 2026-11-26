@@ -23,16 +23,81 @@
   .empty { color:var(--muted); font-size:14px; margin:0; }
 
   /* ---------- Front page ---------- */
-  #landing { min-height:100dvh; padding:40px 20px; display:grid; place-items:center;
-             background:radial-gradient(circle at 20% 0%, #1d3360 0, transparent 55%), radial-gradient(circle at 90% 100%, #3a1f5c 0, transparent 50%), var(--bg); }
-  .landing-wrap { width:100%; max-width:940px; display:grid; gap:36px; grid-template-columns:1.1fr 1fr; align-items:center; }
-  @media (max-width:760px) { .landing-wrap { grid-template-columns:1fr; } }
-  .hero h1 { font-size:clamp(38px,6vw,56px); margin:0 0 12px; line-height:1.05; }
-  .hero p { font-size:19px; color:#c3cad6; margin:0 0 26px; line-height:1.45; }
-  .features { display:grid; gap:12px; }
-  .feature { display:flex; gap:14px; align-items:center; font-size:17px; }
-  .feature .fi { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:22px; flex:none; }
-  .tabs { display:flex; background:var(--bg); border-radius:12px; padding:4px; margin-bottom:18px; }
+  #landing { min-height:100dvh; background:var(--bg); }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 22px; }
+  .nav { position:sticky; top:0; z-index:10; background:rgba(14,17,22,.8); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+         border-bottom:1px solid rgba(255,255,255,.06); }
+  .nav .wrap { display:flex; align-items:center; justify-content:space-between; height:66px; gap:12px; }
+  .brand { font-size:21px; font-weight:800; display:flex; align-items:center; gap:8px; color:var(--text); text-decoration:none; }
+  .navlinks { display:flex; align-items:center; gap:6px; }
+  .navlinks a { color:#c3cad6; text-decoration:none; padding:8px 12px; border-radius:10px; font-size:15px; }
+  .navlinks a:hover { color:#fff; }
+  @media (max-width:700px) { .navlinks a { display:none; } }
+  .btn { display:inline-block; padding:11px 18px; border-radius:12px; font-weight:600; font-size:15px; text-decoration:none; }
+  .btn.ghost { background:rgba(255,255,255,.08); color:var(--text); }
+  .btn.solid { background:var(--accent); color:#fff; }
+  .btn.big { padding:16px 26px; font-size:17px; border-radius:14px; }
+
+  .hero-sec { position:relative; overflow:hidden; padding:70px 0 80px;
+              background:radial-gradient(ellipse at 15% 10%, rgba(61,139,253,.35), transparent 50%),
+                         radial-gradient(ellipse at 90% 80%, rgba(142,78,198,.35), transparent 50%); }
+  .hero-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:48px; align-items:center; }
+  @media (max-width:860px) { .hero-grid { grid-template-columns:1fr; } .hero-sec { padding-top:44px; } }
+  .pill { display:inline-flex; gap:8px; align-items:center; background:rgba(48,164,108,.15); color:#6fe0a6; padding:7px 13px;
+          border-radius:30px; font-size:14px; font-weight:600; margin-bottom:20px; }
+  .hero-sec h1 { font-size:clamp(40px,6.2vw,66px); line-height:1.03; margin:0 0 18px; letter-spacing:-1.5px; }
+  .hero-sec h1 span { background:linear-gradient(90deg,#5aa2ff,#b77df0); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero-sec p.lead { font-size:19px; line-height:1.5; color:#c3cad6; margin:0 0 30px; max-width:520px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; }
+  .trust { margin-top:22px; color:var(--muted); font-size:14px; }
+
+  /* Fake device showing a meeting */
+  .device { background:#0a0c10; border:10px solid #1f2430; border-radius:30px; box-shadow:0 30px 80px rgba(0,0,0,.55); padding:12px;
+            aspect-ratio:4/3; display:flex; flex-direction:column; gap:10px; transform:rotate(1.5deg); }
+  .device .dtop { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); padding:2px 4px; }
+  .dgrid { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .dtile { border-radius:12px; position:relative; display:grid; place-items:center; overflow:hidden; }
+  .dtile .face { width:44%; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; font-size:clamp(18px,3vw,30px); font-weight:800;
+                 background:rgba(255,255,255,.18); }
+  .dtile .nm { position:absolute; left:8px; bottom:7px; font-size:11px; background:rgba(0,0,0,.45); padding:3px 7px; border-radius:6px; }
+  .dtile.talk { box-shadow:inset 0 0 0 3px #30a46c; }
+  .dbar { display:flex; justify-content:center; gap:10px; }
+  .dbar i { width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.15); display:grid; place-items:center; font-style:normal; font-size:15px; }
+  .dbar i.r { background:var(--red); }
+
+  .section { padding:80px 0; }
+  .section.alt { background:#12161d; }
+  .section h2.title { font-size:clamp(30px,4vw,42px); text-align:center; margin:0 0 12px; color:var(--text); letter-spacing:-.5px; }
+  .section p.subtitle { text-align:center; color:var(--muted); font-size:18px; margin:0 auto 46px; max-width:560px; }
+  .fgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  @media (max-width:860px) { .fgrid { grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px) { .fgrid { grid-template-columns:1fr; } }
+  .fcard { background:var(--panel); border:1px solid rgba(255,255,255,.05); border-radius:20px; padding:24px; }
+  .fcard .fi { width:50px; height:50px; border-radius:14px; display:grid; place-items:center; font-size:24px; margin-bottom:16px; }
+  .fcard h3 { margin:0 0 8px; font-size:19px; }
+  .fcard p { margin:0; color:var(--muted); line-height:1.5; }
+
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; counter-reset:step; }
+  @media (max-width:760px) { .steps { grid-template-columns:1fr; } }
+  .step { text-align:center; padding:10px 14px; }
+  .step .num { width:58px; height:58px; border-radius:50%; margin:0 auto 16px; display:grid; place-items:center; font-size:24px; font-weight:800;
+               background:linear-gradient(135deg,var(--accent),var(--purple)); }
+  .step h3 { margin:0 0 8px; font-size:20px; }
+  .step p { margin:0; color:var(--muted); line-height:1.5; }
+
+  .final { text-align:center; padding:80px 22px; background:radial-gradient(ellipse at 50% 0%, rgba(61,139,253,.3), transparent 60%); }
+  .final h2 { font-size:clamp(30px,4.5vw,46px); margin:0 0 14px; color:var(--text); }
+  .final p { color:#c3cad6; font-size:18px; margin:0 0 28px; }
+  footer { border-top:1px solid rgba(255,255,255,.06); padding:26px 0; color:var(--muted); font-size:14px; }
+  footer .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+
+  /* Sign up / log in pop-up */
+  .modal { position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.6); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+           display:grid; place-items:center; padding:20px; }
+  .modal .card { width:100%; max-width:410px; position:relative; }
+  .modal .close { position:absolute; top:12px; right:12px; width:36px; height:36px; padding:0; border-radius:50%; background:rgba(255,255,255,.08); }
+  .modal h3 { margin:6px 0 18px; font-size:24px; text-align:center; }
+  .tabs { display:flex; background:var(--bg); border-radius:12px; padding:4px; margin-bottom:6px; }
   .tabs button { flex:1; padding:11px; background:none; color:var(--muted); font-weight:600; }
   .tabs button.on { background:var(--panel); color:var(--text); }
   .auth label { display:block; font-size:14px; color:var(--muted); margin:12px 0 6px; }
@@ -124,33 +189,91 @@
 
 <!-- ========== FRONT PAGE ========== -->
 <section id="landing" class="hidden">
-  <div class="landing-wrap">
-    <div class="hero">
-      <h1>📞 Call Web</h1>
-      <p>Free voice calls, video calls and group meetings with your friends, right in your browser.</p>
-      <div class="features">
-        <div class="feature"><div class="fi" style="background:var(--green)">📞</div>Voice calls</div>
-        <div class="feature"><div class="fi" style="background:var(--accent)">🎥</div>FaceTime-style video calls</div>
-        <div class="feature"><div class="fi" style="background:var(--purple)">👥</div>Meetings with up to 12 people</div>
+  <nav class="nav"><div class="wrap">
+    <a class="brand" href="#top">📞 Call Web</a>
+    <div class="navlinks">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <button class="btn ghost" data-auth="login">Log in</button>
+      <button class="btn solid" data-auth="signup">Sign up</button>
+    </div>
+  </div></nav>
+
+  <header class="hero-sec" id="top"><div class="wrap hero-grid">
+    <div>
+      <div class="pill">● Free · No downloads</div>
+      <h1>Call your friends <span>from anywhere.</span></h1>
+      <p class="lead">Voice calls, FaceTime-style video calls and group meetings for up to 12 people. Works right in your browser on iPad, phone or PC.</p>
+      <div class="cta">
+        <button class="btn solid big" data-auth="signup">Get started, it's free</button>
+        <button class="btn ghost big" data-auth="login">I have an account</button>
       </div>
+      <div class="trust">🔒 Calls go straight between devices · Passwords stored safely</div>
     </div>
-    <div class="card auth">
-      <div class="tabs"><button id="tabSignup" class="on">Sign up</button><button id="tabLogin">Log in</button></div>
-      <form id="authForm">
-        <label for="userInput">Username</label>
-        <input id="userInput" class="lower" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="e.g. jack">
-        <label for="passInput">Password</label>
-        <input id="passInput" type="password" maxlength="200" autocomplete="new-password" placeholder="at least 6 characters">
-        <div id="pass2Wrap">
-          <label for="pass2Input">Type password again</label>
-          <input id="pass2Input" type="password" maxlength="200" autocomplete="new-password">
-        </div>
-        <div class="err" id="authErr"></div>
-        <button class="primary" type="submit" id="authBtn">Create account</button>
-      </form>
+    <div class="device" aria-hidden="true">
+      <div class="dtop"><span>👥 Meeting · abc-defg</span><span>4 / 12 people</span></div>
+      <div class="dgrid">
+        <div class="dtile talk" style="background:linear-gradient(135deg,#2f6fe0,#1b3d80)"><div class="face">J</div><div class="nm">jack 🎤</div></div>
+        <div class="dtile" style="background:linear-gradient(135deg,#8e4ec6,#4b2470)"><div class="face">R</div><div class="nm">remy</div></div>
+        <div class="dtile" style="background:linear-gradient(135deg,#30a46c,#18543a)"><div class="face">S</div><div class="nm">sam</div></div>
+        <div class="dtile" style="background:linear-gradient(135deg,#e5484d,#7a2326)"><div class="face">A</div><div class="nm">alex</div></div>
+      </div>
+      <div class="dbar"><i>🎤</i><i>📷</i><i>🔄</i><i>🔗</i><i class="r">✖</i></div>
     </div>
-  </div>
+  </div></header>
+
+  <section class="section" id="features"><div class="wrap">
+    <h2 class="title">Everything you need to hang out</h2>
+    <p class="subtitle">Simple enough for anyone. No apps to install.</p>
+    <div class="fgrid">
+      <div class="fcard"><div class="fi" style="background:var(--green)">📞</div><h3>Voice calls</h3><p>Ring a friend by their username. Their screen rings, just like a phone.</p></div>
+      <div class="fcard"><div class="fi" style="background:var(--accent)">🎥</div><h3>Video calls</h3><p>See each other face to face, FaceTime style. Flip the camera any time.</p></div>
+      <div class="fcard"><div class="fi" style="background:var(--purple)">👥</div><h3>Meetings for 12</h3><p>Start a meeting and share the code. Up to 12 people can join together.</p></div>
+      <div class="fcard"><div class="fi" style="background:#d97706">📱</div><h3>Works everywhere</h3><p>iPad, iPhone, Android, Windows or Mac. If it has a browser, it works.</p></div>
+      <div class="fcard"><div class="fi" style="background:#0e7490">🎚️</div><h3>Mic check</h3><p>Pick your headphones and test your mic so people can always hear you.</p></div>
+      <div class="fcard"><div class="fi" style="background:#475569">🔒</div><h3>Private</h3><p>Your voice and video go straight to your friends, not through our server.</p></div>
+    </div>
+  </div></section>
+
+  <section class="section alt" id="how"><div class="wrap">
+    <h2 class="title">How it works</h2>
+    <p class="subtitle">Up and calling in under a minute.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Sign up</h3><p>Pick a username and password. That's your call name.</p></div>
+      <div class="step"><div class="num">2</div><h3>Add your friends</h3><p>Tell them to sign up too, then type their username.</p></div>
+      <div class="step"><div class="num">3</div><h3>Call or meet</h3><p>Tap 📞, 🎥 or start a meeting and send the link.</p></div>
+    </div>
+  </div></section>
+
+  <section class="final">
+    <h2>Ready to call?</h2>
+    <p>Make your free account now.</p>
+    <button class="btn solid big" data-auth="signup">Create my account</button>
+  </section>
+
+  <footer><div class="wrap"><span>📞 Call Web</span><span>Made by Jack · Runs on Cloudflare</span></div></footer>
 </section>
+
+<!-- Sign up / Log in pop-up -->
+<div id="authModal" class="modal hidden">
+  <div class="card auth">
+    <button class="close" id="authClose" aria-label="Close">✕</button>
+    <h3 id="authTitle">Create your account</h3>
+    <div class="tabs"><button id="tabSignup" class="on">Sign up</button><button id="tabLogin">Log in</button></div>
+    <form id="authForm">
+      <label for="userInput">Username</label>
+      <input id="userInput" class="lower" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="e.g. jack">
+      <label for="passInput">Password</label>
+      <input id="passInput" type="password" maxlength="200" autocomplete="new-password" placeholder="at least 6 characters">
+      <div id="pass2Wrap">
+        <label for="pass2Input">Type password again</label>
+        <input id="pass2Input" type="password" maxlength="200" autocomplete="new-password">
+      </div>
+      <div class="err" id="authErr"></div>
+      <button class="primary" type="submit" id="authBtn">Create account</button>
+    </form>
+  </div>
+</div>
 
 <!-- ========== HOME (logged in) ========== -->
 <section id="home" class="hidden">
@@ -274,9 +397,19 @@ function setAuthMode(mode) {
   $("tabLogin").classList.toggle("on", mode === "login");
   $("pass2Wrap").classList.toggle("hidden", mode === "login");
   $("authBtn").textContent = mode === "signup" ? "Create account" : "Log in";
+  $("authTitle").textContent = mode === "signup" ? "Create your account" : "Welcome back";
   $("passInput").autocomplete = mode === "signup" ? "new-password" : "current-password";
   $("authErr").textContent = "";
 }
+function openAuth(mode) {
+  setAuthMode(mode); $("authModal").classList.remove("hidden");
+  setTimeout(() => $("userInput").focus(), 50);
+}
+function closeAuth() { $("authModal").classList.add("hidden"); }
+document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => openAuth(b.dataset.auth));
+$("authClose").onclick = closeAuth;
+$("authModal").onclick = (e) => { if (e.target === $("authModal")) closeAuth(); };
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeAuth(); });
 $("tabSignup").onclick = () => setAuthMode("signup");
 $("tabLogin").onclick = () => setAuthMode("login");
 
@@ -296,6 +429,7 @@ $("authForm").onsubmit = async (e) => {
     const data = await res.json();
     if (!res.ok) return err(data.error || "Something went wrong");
     $("passInput").value = ""; $("pass2Input").value = "";
+    closeAuth();
     loggedIn(data.username);
   } catch { err("Can't reach the server. Check your internet."); }
   finally { $("authBtn").disabled = false; }
@@ -304,7 +438,7 @@ $("authForm").onsubmit = async (e) => {
 $("logoutBtn").onclick = async () => {
   closeLobby();
   await fetch("/api/logout", { method: "POST" }).catch(() => {});
-  me = null; setAuthMode("login"); show("landing");
+  me = null; show("landing"); scrollTo(0, 0);
 };
 
 function loggedIn(name) {
@@ -942,12 +1076,13 @@ function toast(text, ms = 3000) {
 (async () => {
   const pre = location.hash.match(/call=([a-z0-9_]{3,20})/i);
   if (pre) $("toInput").value = pre[1].toLowerCase();
-  if (/meet=/.test(location.hash)) setAuthMode("login");
+  const wantsMeet = /meet=/.test(location.hash);
   try {
     const { username } = await fetch("/api/me").then(r => r.json());
     if (username) return loggedIn(username);
   } catch {}
   show("landing");
+  if (wantsMeet) { openAuth("login"); toast("Log in or sign up to join the meeting", 4000); }
 })();
 </script>
 </body>
