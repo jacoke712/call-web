@@ -102,33 +102,60 @@
   .tabs button.on { background:var(--panel); color:var(--text); }
   .auth label { display:block; font-size:14px; color:var(--muted); margin:12px 0 6px; }
 
-  /* ---------- Home ---------- */
-  #home { min-height:100dvh; padding:20px 20px 40px; }
-  .home-wrap { max-width:560px; margin:0 auto; display:grid; gap:16px; }
-  .topbar { display:flex; justify-content:space-between; align-items:center; padding:6px 2px; }
-  .topbar .logo { font-size:22px; font-weight:800; }
-  .who-me { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:15px; }
-  .who-me b { color:var(--text); }
-  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--muted); }
-  .dot.on { background:var(--green); }
+  /* ---------- Home (logged in) ---------- */
+  #home { min-height:100dvh; background:var(--bg); padding-bottom:50px; }
+  .me-chip { display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:30px; background:rgba(255,255,255,.06); font-size:15px; }
+  .avatar.sm { width:28px; height:28px; font-size:13px; background:linear-gradient(135deg,var(--accent),var(--purple)); }
+  .dash { display:grid; gap:20px; padding-top:28px; }
+  .welcome { border-radius:26px; padding:30px 28px; position:relative; overflow:hidden;
+             background:radial-gradient(ellipse at 0% 0%, rgba(61,139,253,.4), transparent 60%),
+                        radial-gradient(ellipse at 100% 100%, rgba(142,78,198,.4), transparent 60%), #151a23; }
+  .welcome h1 { margin:0 0 6px; font-size:clamp(28px,4.5vw,40px); letter-spacing:-.5px; }
+  .welcome .status { color:#c3cad6; margin:0 0 22px; font-size:16px; display:flex; align-items:center; gap:8px; }
+  .dialer { display:flex; gap:10px; max-width:620px; }
+  .dialer input { flex:1; min-width:0; background:rgba(0,0,0,.35); border-color:rgba(255,255,255,.12); font-size:17px; padding:16px; }
+  .dialer .icon { width:58px; height:58px; font-size:24px; }
+  .actions { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media (max-width:760px) { .actions { grid-template-columns:1fr; } }
+  .action { background:var(--panel); border:1px solid rgba(255,255,255,.05); border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  .action .ah { display:flex; align-items:center; gap:12px; font-weight:700; font-size:17px; }
+  .action .ah .fi { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:20px; flex:none; }
+  .action .ah small { display:block; font-weight:400; color:var(--muted); font-size:13px; margin-top:2px; }
+  .action button.go { background:var(--purple); color:#fff; font-weight:600; }
+  .action form { display:flex; gap:8px; }
+  .action form input { flex:1; min-width:0; padding:12px; }
+  .action form button { background:#2a303b; padding:12px 16px; flex:none; }
+  .cols { display:grid; grid-template-columns:1.25fr 1fr; gap:20px; align-items:start; }
+  @media (max-width:860px) { .cols { grid-template-columns:1fr; } }
+  .stack { display:grid; gap:20px; }
+  .card h2 { display:flex; justify-content:space-between; align-items:center; }
+  .card h2 .count { font-weight:500; font-size:13px; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--muted); flex:none; }
+  .dot.on { background:var(--green); box-shadow:0 0 0 3px rgba(48,164,108,.25); }
   .small { background:#2a303b; padding:9px 13px; font-size:14px; }
   .row { display:flex; gap:8px; }
   .row input { flex:1; min-width:0; }
   .icon { width:52px; height:52px; padding:0; font-size:22px; border-radius:14px; flex:none; }
   .icon.voice { background:var(--green); } .icon.video { background:var(--accent); }
-  .meet-new { width:100%; background:var(--purple); color:#fff; font-weight:600; margin-bottom:10px; }
-  .join-btn { background:#2a303b; flex:none; }
-  .person { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .icon.mini { width:40px; height:40px; font-size:17px; border-radius:12px; }
+  .icon.ghosty { background:transparent; color:var(--muted); width:32px; font-size:15px; }
+  .person { display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--line); }
   .person:first-child { border-top:0; padding-top:0; }
-  .person .n { flex:1; font-size:17px; }
-  .avatar { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-weight:700;
-            background:#2a3750; text-transform:uppercase; flex:none; }
-  .testrow { display:flex; gap:8px; align-items:center; margin-top:8px; }
+  .person:last-child { padding-bottom:0; }
+  .person .n { flex:1; min-width:0; }
+  .person .n b { display:block; font-size:16px; font-weight:600; overflow:hidden; text-overflow:ellipsis; }
+  .person .n span { font-size:13px; color:var(--muted); }
+  .person .n span.missed { color:#ff8b8e; }
+  .avatar { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-weight:700;
+            background:#2a3750; text-transform:uppercase; flex:none; position:relative; }
+  .avatar .dot { position:absolute; right:-1px; bottom:-1px; border:2px solid var(--panel); width:13px; height:13px; box-shadow:none; }
+  .testrow { display:flex; gap:8px; align-items:center; margin-top:10px; }
   .testrow button { background:#2a303b; flex:none; }
   .meter { display:flex; align-items:center; gap:8px; }
   .meter span { width:62px; }
   .meter i { display:block; width:90px; height:8px; border-radius:4px; background:#333; overflow:hidden; }
   .meter b { display:block; height:100%; width:0; background:var(--green); transition:width .1s; }
+  .tip { color:var(--muted); font-size:13px; text-align:center; margin:4px 0 0; }
 
   /* ---------- Ringing ---------- */
   .ring { position:fixed; inset:0; background:linear-gradient(#1b2a45,#0e1116); display:flex; flex-direction:column;
@@ -277,42 +304,63 @@
 
 <!-- ========== HOME (logged in) ========== -->
 <section id="home" class="hidden">
-  <div class="home-wrap">
-    <div class="topbar">
-      <div class="logo">📞 Call Web</div>
-      <div class="who-me"><span class="dot" id="onlineDot"></span><b id="myName"></b><button class="small" id="logoutBtn">Log out</button></div>
+  <nav class="nav"><div class="wrap">
+    <a class="brand" href="#">📞 Call Web</a>
+    <div class="navlinks" style="gap:10px">
+      <span class="me-chip"><span class="avatar sm" id="meAvatar"></span><b id="myName"></b></span>
+      <button class="btn ghost" id="logoutBtn">Log out</button>
     </div>
+  </div></nav>
 
-    <div class="card">
-      <h2>Call someone</h2>
-      <div class="row">
-        <input id="toInput" class="lower" placeholder="their username" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off">
+  <div class="wrap dash">
+    <header class="welcome">
+      <h1 id="greeting">Hi 👋</h1>
+      <p class="status"><span class="dot" id="onlineDot"></span><span id="statusLine">Connecting…</span></p>
+      <div class="dialer">
+        <input id="toInput" class="lower" placeholder="Type a username to call" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off">
         <button class="icon voice" id="voiceBtn" title="Voice call">📞</button>
         <button class="icon video" id="videoBtn" title="Video call">🎥</button>
       </div>
+    </header>
+
+    <div class="actions">
+      <div class="action">
+        <div class="ah"><div class="fi" style="background:var(--purple)">👥</div><div>New meeting<small>Up to 12 people</small></div></div>
+        <button class="go" id="newMeetBtn">Start a meeting</button>
+      </div>
+      <div class="action">
+        <div class="ah"><div class="fi" style="background:#0e7490">🔗</div><div>Join a meeting<small>Type the code you were sent</small></div></div>
+        <form id="joinMeetForm"><input id="meetInput" class="lower" placeholder="abc-defg" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off"><button type="submit">Join</button></form>
+      </div>
+      <div class="action">
+        <div class="ah"><div class="fi" style="background:#d97706">⭐</div><div>Add a friend<small>See when they're online</small></div></div>
+        <form id="addFriendForm"><input id="friendInput" class="lower" placeholder="their username" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off"><button type="submit">Add</button></form>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>Meetings (up to 12 people)</h2>
-      <button class="meet-new" id="newMeetBtn">👥 New meeting</button>
-      <form class="row" id="joinMeetForm">
-        <input id="meetInput" class="lower" placeholder="meeting code, e.g. abc-defg" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off">
-        <button class="join-btn" type="submit">Join</button>
-      </form>
+    <div class="cols">
+      <div class="card">
+        <h2>Recent calls <button class="small" id="clearHistory">Clear</button></h2>
+        <div id="history"></div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h2>Friends <span class="count" id="friendCount"></span></h2>
+          <div id="friends"></div>
+        </div>
+        <div class="card">
+          <h2>Recent meetings</h2>
+          <div id="recentMeets"></div>
+        </div>
+        <div class="card">
+          <h2>Microphone</h2>
+          <select id="micSelect"><option value="">Default mic</option></select>
+          <div class="testrow"><button id="testBtn">Test my mic</button>
+            <div class="meter" style="flex:1"><i style="width:100%"><b id="testBar"></b></i></div></div>
+        </div>
+      </div>
     </div>
-
-    <div class="card">
-      <h2>Recent</h2>
-      <div id="recents"></div>
-    </div>
-
-    <div class="card">
-      <h2>Microphone</h2>
-      <select id="micSelect"><option value="">Default mic</option></select>
-      <div class="testrow"><button id="testBtn">Test my mic</button>
-        <div class="meter" style="flex:1"><i style="width:100%"><b id="testBar"></b></i></div></div>
-    </div>
-    <p class="empty" style="text-align:center">Keep this page open to get calls.</p>
+    <p class="tip">Keep this page open so friends can call you.</p>
   </div>
 </section>
 
@@ -436,14 +484,13 @@ $("authForm").onsubmit = async (e) => {
 };
 
 $("logoutBtn").onclick = async () => {
-  closeLobby();
+  closeLobby(); clearInterval(presenceTimer); onlineSet = new Set();
   await fetch("/api/logout", { method: "POST" }).catch(() => {});
   me = null; show("landing"); scrollTo(0, 0);
 };
 
 function loggedIn(name) {
   me = name;
-  $("myName").textContent = name;
   goHome();
   connectLobby();
   const m = location.hash.match(/meet=([a-z]{3}-[a-z]{4})/i);
@@ -510,7 +557,10 @@ function closeLobby() {
   lobby = null; setOnline(false);
 }
 function sendLobby(obj) { if (lobby?.readyState === 1) lobby.send(JSON.stringify(obj)); }
-function setOnline(on) { online = on; $("onlineDot").classList.toggle("on", on); }
+function setOnline(on) {
+  online = on; $("onlineDot").classList.toggle("on", on);
+  $("statusLine").textContent = on ? "You're online. Friends can call you." : "Connecting…";
+}
 
 // Handle messages one at a time, in order
 let chain = Promise.resolve();
@@ -557,7 +607,12 @@ const MIC_HELP = "Please allow the microphone in your browser settings";
 let noAnswerTimer, clockTimer;
 
 async function onLobby(msg) {
-  if (msg.type === "hello") { setOnline(true); return; }
+  if (msg.type === "hello") { setOnline(true); startPresence(); return; }
+  if (msg.type === "presence") {
+    onlineSet = new Set(msg.online || []);
+    if (!call && !meet) { renderFriends(); document.querySelectorAll(".dot[data-who]").forEach(d => d.classList.toggle("on", onlineSet.has(d.dataset.who))); }
+    return;
+  }
 
   if (msg.type === "ring") {
     if (call || meet) { sendLobby({ to: msg.from, type: "busy", id: msg.id }); return; }
@@ -613,7 +668,6 @@ async function placeCall(kind) {
   show("outgoing");
   try { call.stream = await getMedia(kind); } catch { return endCall(MIC_HELP); }
   if (!call) return;
-  addRecent(to);
   sendLobby({ to, type: "ring", kind, id: call.id });
   startRing(false);
   noAnswerTimer = setTimeout(() => { sendLobby({ to: call.peer, type: "hangup", id: call.id }); endCall("No answer"); }, 40000);
@@ -625,7 +679,6 @@ async function answer() {
   prepareRemote();
   try { call.stream = await getMedia(call.kind); }
   catch { sendLobby({ to: call.peer, type: "hangup", id: call.id }); return endCall(MIC_HELP); }
-  addRecent(call.peer);
   await startCallMedia();
   sendLobby({ to: call.peer, type: "accept", id: call.id });
 }
@@ -700,7 +753,7 @@ function setClock(t) {
 function endCall(message, ms) {
   stopRing(); clearTimeout(noAnswerTimer); clearInterval(clockTimer); clearInterval(meterTimer);
   $("meMeter").style.width = "0"; $("themMeter").style.width = "0";
-  if (call) { call.pc?.close(); call.stream?.getTracks().forEach(t => t.stop()); }
+  if (call) { logCall(call); call.pc?.close(); call.stream?.getTracks().forEach(t => t.stop()); }
   call = null;
   $("remoteAudio").srcObject = null; $("remoteVideo").srcObject = null; $("localVideo").srcObject = null;
   $("tapSound").classList.add("hidden");
@@ -769,6 +822,7 @@ async function joinMeeting(code) {
   if (call || meet) return;
   unlockAudio(); stopTest();
   meet = { code, peers: new Map(), me: null };
+  logMeeting(code);
   $("meetCode").textContent = code;
   $("grid").innerHTML = "";
   resetToggleButtons();
@@ -1037,31 +1091,127 @@ $("testBtn").onclick = async () => {
 navigator.mediaDevices?.addEventListener?.("devicechange", listMics);
 
 // ======================================================================
-// Recent people
+// Home page: call history, friends, recent meetings
 // ======================================================================
-function addRecent(n) {
-  const r = store.get("recents", []).filter(x => x !== n);
-  r.unshift(n); store.set("recents", r.slice(0, 8)); renderRecents();
+function timeAgo(t) {
+  const s = Math.floor((Date.now() - t) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + " min ago";
+  if (s < 86400) return Math.floor(s / 3600) + " h ago";
+  const d = Math.floor(s / 86400);
+  return d === 1 ? "yesterday" : d + " days ago";
 }
-function renderRecents() {
-  const r = store.get("recents", []);
-  const box = $("recents"); box.innerHTML = "";
-  if (!r.length) { box.innerHTML = '<p class="empty">People you call will show up here.</p>'; return; }
-  for (const n of r) {
-    const row = document.createElement("div"); row.className = "person";
-    const av = document.createElement("div"); av.className = "avatar"; av.textContent = n[0];
-    const nm = document.createElement("div"); nm.className = "n"; nm.textContent = n;
-    const v = document.createElement("button"); v.className = "icon voice"; v.textContent = "📞";
-    const c = document.createElement("button"); c.className = "icon video"; c.textContent = "🎥";
-    v.onclick = () => { $("toInput").value = n; placeCall("audio"); };
-    c.onclick = () => { $("toInput").value = n; placeCall("video"); };
-    row.append(av, nm, v, c); box.append(row);
+function fmtDur(ms) { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+const histKey = () => "history:" + me, friendKey = () => "friends:" + me, meetKey = () => "meets:" + me;
+
+function logCall(c) {
+  if (!c?.peer) return;
+  let dir = c.outgoing ? "out" : (c.started ? "in" : "missed");
+  const entry = { peer: c.peer, kind: c.kind, dir, at: Date.now(), dur: c.started ? Date.now() - c.started : 0 };
+  const h = store.get(histKey(), []); h.unshift(entry); store.set(histKey(), h.slice(0, 30));
+}
+function logMeeting(code) {
+  const m = store.get(meetKey(), []).filter(x => x.code !== code);
+  m.unshift({ code, at: Date.now() }); store.set(meetKey(), m.slice(0, 5));
+}
+
+let onlineSet = new Set();
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function personAvatar(name) {
+  const av = el("div", "avatar", name[0]);
+  const d = el("span", "dot" + (onlineSet.has(name) ? " on" : "")); d.dataset.who = name; av.append(d);
+  return av;
+}
+function callButtons(name) {
+  const v = el("button", "icon mini voice", "📞"); v.title = "Voice call";
+  const c = el("button", "icon mini video", "🎥"); c.title = "Video call";
+  v.onclick = () => { $("toInput").value = name; placeCall("audio"); };
+  c.onclick = () => { $("toInput").value = name; placeCall("video"); };
+  return [v, c];
+}
+
+function renderHistory() {
+  const h = store.get(histKey(), []), box = $("history"); box.innerHTML = "";
+  if (!h.length) { box.append(el("p", "empty", "No calls yet. Type a username above to make your first call!")); return; }
+  const friends = store.get(friendKey(), []);
+  for (const c of h.slice(0, 12)) {
+    const row = el("div", "person");
+    const n = el("div", "n"); n.append(el("b", "", c.peer));
+    const what = (c.kind === "video" ? "🎥 " : "📞 ") +
+      (c.dir === "out" ? "↗ Outgoing" : c.dir === "in" ? "↙ Incoming" : "Missed") +
+      (c.dur ? " · " + fmtDur(c.dur) : "") + " · " + timeAgo(c.at);
+    n.append(el("span", c.dir === "missed" ? "missed" : "", what));
+    row.append(personAvatar(c.peer), n);
+    if (!friends.includes(c.peer)) {
+      const star = el("button", "icon ghosty", "☆"); star.title = "Add friend";
+      star.onclick = () => addFriend(c.peer); row.append(star);
+    }
+    row.append(...callButtons(c.peer));
+    box.append(row);
   }
 }
 
+function addFriend(name) {
+  name = clean(name);
+  if (!NAME_RE.test(name)) return toast("Usernames are 3–20 letters, numbers or _");
+  if (name === me) return toast("That's you! 😄");
+  const f = store.get(friendKey(), []);
+  if (f.includes(name)) return toast(`${name} is already a friend`);
+  f.push(name); f.sort(); store.set(friendKey(), f);
+  toast(`⭐ Added ${name}`); renderHome(); checkPresence();
+}
+$("addFriendForm").onsubmit = (e) => { e.preventDefault(); addFriend($("friendInput").value); $("friendInput").value = ""; };
+
+function renderFriends() {
+  const f = store.get(friendKey(), []), box = $("friends"); box.innerHTML = "";
+  const on = f.filter(n => onlineSet.has(n)).length;
+  $("friendCount").textContent = f.length ? `${on} online` : "";
+  if (!f.length) { box.append(el("p", "empty", "Add friends to see when they're online.")); return; }
+  const sorted = [...f].sort((a, b) => (onlineSet.has(b) - onlineSet.has(a)) || a.localeCompare(b));
+  for (const name of sorted) {
+    const row = el("div", "person");
+    const n = el("div", "n"); n.append(el("b", "", name), el("span", "", onlineSet.has(name) ? "Online" : "Offline"));
+    const rm = el("button", "icon ghosty", "✕"); rm.title = "Remove friend";
+    rm.onclick = () => { store.set(friendKey(), store.get(friendKey(), []).filter(x => x !== name)); renderHome(); };
+    row.append(personAvatar(name), n, ...callButtons(name), rm);
+    box.append(row);
+  }
+}
+
+function renderMeets() {
+  const m = store.get(meetKey(), []), box = $("recentMeets"); box.innerHTML = "";
+  if (!m.length) { box.append(el("p", "empty", "Meetings you join will show up here.")); return; }
+  for (const x of m) {
+    const row = el("div", "person");
+    const av = el("div", "avatar", "👥"); av.style.background = "var(--purple)";
+    const n = el("div", "n"); n.append(el("b", "", x.code), el("span", "", timeAgo(x.at)));
+    const j = el("button", "small", "Rejoin"); j.onclick = () => joinMeeting(x.code);
+    row.append(av, n, j); box.append(row);
+  }
+}
+$("clearHistory").onclick = () => { store.set(histKey(), []); renderHistory(); };
+
+function renderHome() {
+  const hr = new Date().getHours();
+  const hi = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+  $("greeting").textContent = `${hi}, ${me} 👋`;
+  $("myName").textContent = me; $("meAvatar").textContent = me[0];
+  renderHistory(); renderFriends(); renderMeets();
+}
+
+// Ask the server which friends are online
+let presenceTimer;
+function checkPresence() {
+  if (!me) return;
+  const names = [...new Set([...store.get(friendKey(), []), ...store.get(histKey(), []).map(c => c.peer)])].slice(0, 50);
+  if (names.length) sendLobby({ type: "presence", names });
+}
+function startPresence() { clearInterval(presenceTimer); checkPresence(); presenceTimer = setInterval(checkPresence, 15000); }
+
 function goHome() {
   if (!me) return show("landing");
-  renderRecents(); listMics(); show("home");
+  renderHome(); listMics(); show("home");
+  if (online) checkPresence();
 }
 
 let toastTimer;

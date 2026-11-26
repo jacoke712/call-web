@@ -213,6 +213,15 @@ export class Lobby extends DurableObject {
     let msg;
     try { msg = JSON.parse(raw); } catch { return; }
     const from = ws.deserializeAttachment()?.name;
+
+    // Which of these people are online right now? (for the friends list)
+    if (msg.type === "presence" && Array.isArray(msg.names)) {
+      const online = msg.names.slice(0, 50).map(n => String(n).toLowerCase())
+        .filter(n => NAME_RE.test(n) && this.ctx.getWebSockets(n).length > 0);
+      ws.send(JSON.stringify({ type: "presence", online }));
+      return;
+    }
+
     const to = String(msg.to || "").toLowerCase();
     if (!from || !NAME_RE.test(to) || to === from) return;
 
