@@ -249,13 +249,46 @@
   .big-avatar .avt, .tav .avatar .avt { font-size:inherit; }
   .tav .avatar { width:30%; max-width:96px; height:auto; aspect-ratio:1; font-size:clamp(18px,4vw,38px); }
   button.me-chip { border:0; color:var(--text); font:inherit; cursor:pointer; padding:6px 12px 6px 6px; }
-  /* Private messages screen */
-  #dm { position:fixed; inset:0; z-index:4; background:var(--bg); display:flex; flex-direction:column; }
-  .dm-head { display:flex; align-items:center; gap:12px; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; border-bottom:1px solid var(--line); background:var(--panel); }
-  .dm-head .back { background:rgba(255,255,255,.08); width:42px; height:42px; padding:0; border-radius:50%; font-size:20px; }
+  /* Top tabs */
+  .tabsnav { display:flex; gap:4px; background:rgba(255,255,255,.06); padding:4px; border-radius:12px; }
+  .tabsnav button { padding:8px 14px; background:none; color:var(--muted); font-weight:600; font-size:15px; border-radius:9px; position:relative; }
+  .tabsnav button.on { background:var(--panel); color:var(--text); }
+  #appNav .btn { white-space:nowrap; }
+  @media (max-width:560px) { .brand .bt { display:none; } .me-chip b { display:none; } #appNav .btn { padding:9px 11px; font-size:14px; } .tabsnav button { padding:8px 10px; } }
+  /* Chats page */
+  #chats { height:calc(100dvh - 67px); }
+  .chats-wrap { max-width:1100px; margin:0 auto; height:100%; display:grid; grid-template-columns:340px 1fr; }
+  .chat-side { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; padding:18px 12px 12px; gap:12px; }
+  .chat-side h1 { margin:0 8px; font-size:26px; }
+  .chat-side form { margin:0 4px; }
+  .chat-side form input { padding:12px; }
+  .chat-side form button { background:var(--accent); color:#fff; font-weight:700; flex:none; padding:12px 16px; }
+  #chatList { overflow-y:auto; flex:1; min-height:0; }
+  .list-label { font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin:14px 10px 6px; font-weight:700; }
+  .chat-item { display:flex; gap:12px; align-items:center; padding:10px; border-radius:14px; cursor:pointer; }
+  .chat-item:hover { background:rgba(255,255,255,.04); }
+  .chat-item.active { background:var(--panel); }
+  .chat-item .n { flex:1; min-width:0; }
+  .chat-item .n b { display:block; font-size:16px; }
+  .chat-item .n span { display:block; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chat-item.unread .n span { color:var(--text); font-weight:600; }
+  .chat-item .when { font-size:12px; color:var(--muted); align-self:flex-start; margin-top:4px; }
+  .chat-main { display:flex; flex-direction:column; min-height:0; }
+  .chat-empty { margin:auto; text-align:center; color:var(--muted); display:grid; gap:6px; padding:20px; }
+  .chat-empty b { color:var(--text); font-size:20px; }
+  .chat-convo { display:flex; flex-direction:column; height:100%; min-height:0; }
+  .dm-head { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); }
+  .dm-head .back { display:none; background:rgba(255,255,255,.08); width:42px; height:42px; padding:0; border-radius:50%; font-size:20px; place-items:center; }
   .dm-head .n { flex:1; min-width:0; } .dm-head .n b { display:block; font-size:17px; } .dm-head .n span { font-size:13px; color:var(--muted); }
-  #dmList { flex:1; width:100%; max-width:820px; margin:0 auto; }
-  #dmForm { width:100%; max-width:820px; margin:0 auto; padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
+  #dmList { flex:1; min-height:0; }
+  #dmForm { padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
+  @media (max-width:760px) {
+    .chats-wrap { grid-template-columns:1fr; }
+    .chat-side { border-right:0; }
+    #chats.open .chat-side { display:none; }
+    #chats:not(.open) .chat-main { display:none; }
+    .dm-head .back { display:grid; }
+  }
   /* Profile editor */
   .modal .card { max-height:92dvh; overflow-y:auto; }
   .prof-preview { text-align:center; margin-bottom:14px; } .prof-preview b { display:block; margin-top:10px; font-size:18px; }
@@ -361,15 +394,21 @@
   </div>
 </div>
 
+<!-- ========== Top bar when logged in ========== -->
+<nav class="nav hidden" id="appNav"><div class="wrap">
+  <a class="brand" href="#" id="brandHome">📞 <span class="bt">Call Web</span></a>
+  <div class="tabsnav">
+    <button data-page="home" class="on">🏠 Home</button>
+    <button data-page="chats">💬 Chats<span class="badge hidden" id="chatsBadge"></span></button>
+  </div>
+  <div class="navlinks" style="gap:8px">
+    <button class="me-chip" id="profileBtn" title="Edit profile"><span class="avatar sm" id="meAvatar"></span><b id="myName"></b> ✏️</button>
+    <button class="btn ghost" id="logoutBtn">Log out</button>
+  </div>
+</div></nav>
+
 <!-- ========== HOME (logged in) ========== -->
 <section id="home" class="hidden">
-  <nav class="nav"><div class="wrap">
-    <a class="brand" href="#">📞 Call Web</a>
-    <div class="navlinks" style="gap:10px">
-      <button class="me-chip" id="profileBtn" title="Edit profile"><span class="avatar sm" id="meAvatar"></span><b id="myName"></b> ✏️</button>
-      <button class="btn ghost" id="logoutBtn">Log out</button>
-    </div>
-  </div></nav>
 
   <div class="wrap dash">
     <header class="welcome">
@@ -379,7 +418,6 @@
         <input id="toInput" class="lower" placeholder="Type a username to call" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off">
         <button class="icon voice" id="voiceBtn" title="Voice call">📞</button>
         <button class="icon video" id="videoBtn" title="Video call">🎥</button>
-        <button class="icon" id="msgBtn" title="Message" style="background:#d97706">💬</button>
       </div>
     </header>
 
@@ -401,7 +439,7 @@
     <div class="cols">
       <div class="stack">
       <div class="card">
-        <h2>Messages <span class="count" id="msgCount"></span></h2>
+        <h2>Recent chats <button class="small" id="seeChats">Open chats →</button></h2>
         <div id="convos"></div>
       </div>
       <div class="card">
@@ -486,17 +524,32 @@
   </div>
 </section>
 
-<!-- ========== Private messages ========== -->
-<section id="dm" class="hidden">
-  <div class="dm-head">
-    <button class="back" id="dmBack" title="Back">←</button>
-    <div class="avatar" id="dmAvatar"></div>
-    <div class="n"><b id="dmName"></b><span id="dmStatus"></span></div>
-    <button class="icon mini voice" id="dmVoice" title="Voice call">📞</button>
-    <button class="icon mini video" id="dmVideo" title="Video call">🎥</button>
+<!-- ========== Chats page ========== -->
+<section id="chats" class="hidden">
+  <div class="chats-wrap">
+    <aside class="chat-side">
+      <h1>Chats</h1>
+      <form class="row" id="newChatForm">
+        <input id="newChatInput" class="lower" placeholder="Start a chat: type a username" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off">
+        <button type="submit" title="Start chat">＋</button>
+      </form>
+      <div id="chatList"></div>
+    </aside>
+    <main class="chat-main">
+      <div class="chat-empty" id="chatEmpty"><div style="font-size:56px">💬</div><b>Your chats</b><span>Pick a chat on the left, or start a new one.</span></div>
+      <div class="chat-convo hidden" id="chatConvo">
+        <div class="dm-head">
+          <button class="back" id="dmBack" title="Back">←</button>
+          <div class="avatar" id="dmAvatar"></div>
+          <div class="n"><b id="dmName"></b><span id="dmStatus"></span></div>
+          <button class="icon mini voice" id="dmVoice" title="Voice call">📞</button>
+          <button class="icon mini video" id="dmVideo" title="Video call">🎥</button>
+        </div>
+        <div class="msgs" id="dmList"></div>
+        <form class="msgform" id="dmForm"><input id="dmInput" placeholder="Message…" maxlength="1000" autocomplete="off"><button type="submit">Send</button></form>
+      </div>
+    </main>
   </div>
-  <div class="msgs" id="dmList"></div>
-  <form class="msgform" id="dmForm"><input id="dmInput" placeholder="Message…" maxlength="1000" autocomplete="off"><button type="submit">Send</button></form>
 </section>
 
 <!-- Reactions, chat panel and floating emojis (calls + meetings) -->
@@ -536,9 +589,12 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const SCREENS = ["landing", "home", "outgoing", "incoming", "call", "meeting", "dm"];
+const SCREENS = ["landing", "home", "outgoing", "incoming", "call", "meeting", "chats"];
+const isShown = (id) => !$(id).classList.contains("hidden");
 function show(name) {
   SCREENS.forEach(s => $(s).classList.toggle("hidden", s !== name));
+  $("appNav").classList.toggle("hidden", name !== "home" && name !== "chats");
+  document.querySelectorAll(".tabsnav [data-page]").forEach(b => b.classList.toggle("on", b.dataset.page === name));
   if (name !== "call" && name !== "meeting") { $("reactPicker").classList.add("hidden"); $("chatPanel").classList.add("hidden"); }
 }
 const NAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -826,12 +882,17 @@ let noAnswerTimer, clockTimer;
 async function onLobby(msg) {
   if (msg.type === "hello") {
     setOnline(true); unread = msg.unread || {}; convos = msg.convos || {};
-    startPresence(); if (!call && !meet && $("home").offsetParent !== null) renderHome();
+    startPresence(); updateMsgBadges();
+    if (isShown("home")) renderHome();
+    if (isShown("chats")) renderChatList();
     return;
   }
   if (msg.type === "presence") {
     onlineSet = new Set(msg.online || []);
-    if (!call && !meet) { renderFriends(); updateDots(); }
+    if (!call && !meet) {
+      renderFriends(); updateDots();
+      if (dmWith) $("dmStatus").textContent = onlineSet.has(dmWith) ? "Online" : "Offline";
+    }
     return;
   }
 
@@ -839,14 +900,15 @@ async function onLobby(msg) {
   if (msg.type === "dm" || msg.type === "dmsent") {
     const other = msg.type === "dm" ? msg.from : msg.to;
     convos[other] = { last: msg.text.slice(0, 80), at: msg.at, from: msg.type === "dm" ? other : me };
-    if (dmWith === other && !$("dm").classList.contains("hidden")) {
+    if (dmWith === other && isShown("chats")) {
       addDmBubble({ from: msg.type === "dm" ? other : me, text: msg.text, at: msg.at });
       if (msg.type === "dm") { sendLobby({ type: "dmread", with: other }); msgSound(); }
     } else if (msg.type === "dm") {
       unread[other] = (unread[other] || 0) + 1;
       msgSound(); toast(`💬 ${other}: ${msg.text.slice(0, 60)}`, 4000);
     }
-    if (!call && !meet && !$("home").classList.contains("hidden")) renderHome();
+    if (isShown("home")) renderHome();
+    if (isShown("chats")) renderChatList();
     updateMsgBadges();
     return;
   }
@@ -857,7 +919,7 @@ async function onLobby(msg) {
     msg.msgs.forEach(addDmBubble);
     return;
   }
-  if (msg.type === "dmerror") { toast(`There's no one called "${msg.to}"`); if (dmWith === msg.to) goHome(); return; }
+  if (msg.type === "dmerror") { toast(`There's no one called "${msg.to}"`); if (dmWith === msg.to) closeConvo(); return; }
 
   // ----- Calls -----
   if (msg.type === "ring") {
@@ -1459,21 +1521,21 @@ document.querySelectorAll("[data-act]").forEach(btn => btn.onclick = async () =>
 });
 $("voiceBtn").onclick = () => placeCall("audio");
 $("videoBtn").onclick = () => placeCall("video");
-$("msgBtn").onclick = () => {
-  const to = clean($("toInput").value);
-  if (!NAME_RE.test(to)) return toast("Type your friend's username first");
-  if (to === me) return toast("That's you! 😄");
-  openDm(to);
-};
 $("cancelBtn").onclick = hangUp;
 $("hangBtn").onclick = hangUp;
 $("declineBtn").onclick = hangUp;
 $("answerBtn").onclick = answer;
 
 // ======================================================================
-// Private messages
+// Chats page
 // ======================================================================
 let dmWith = null;
+function openChats() {
+  if (call || meet) return;
+  show("chats");
+  if (dmWith) { $("chats").classList.add("open"); } else closeConvo();
+  renderChatList();
+}
 function openDm(name) {
   if (call || meet) return;
   dmWith = name;
@@ -1481,10 +1543,41 @@ function openDm(name) {
   $("dmName").textContent = name;
   $("dmStatus").textContent = onlineSet.has(name) ? "Online" : "Offline";
   $("dmList").innerHTML = ""; $("dmList").append(el("p", "empty", "Loading…"));
-  show("dm");
+  $("chatEmpty").classList.add("hidden"); $("chatConvo").classList.remove("hidden");
+  show("chats"); $("chats").classList.add("open");
   sendLobby({ type: "dmhistory", with: name });
+  checkPresence();
   if (unread[name]) { delete unread[name]; sendLobby({ type: "dmread", with: name }); updateMsgBadges(); }
-  setTimeout(() => $("dmInput").focus(), 50);
+  renderChatList();
+  if (!hasTouch) setTimeout(() => $("dmInput").focus(), 50);
+}
+function closeConvo() {
+  dmWith = null;
+  $("chats").classList.remove("open");
+  $("chatConvo").classList.add("hidden"); $("chatEmpty").classList.remove("hidden");
+  renderChatList();
+}
+function renderChatList() {
+  const box = $("chatList"); box.innerHTML = "";
+  const list = Object.entries(convos).sort((a, b) => b[1].at - a[1].at);
+  const item = (name, preview, when) => {
+    const row = el("div", "chat-item" + (name === dmWith ? " active" : "") + (unread[name] ? " unread" : ""));
+    const n = el("div", "n"); n.append(el("b", "", name), el("span", "", preview));
+    row.append(personAvatar(name), n);
+    if (when) row.append(el("span", "when", when));
+    if (unread[name]) row.append(el("span", "ubadge", unread[name]));
+    row.onclick = () => openDm(name);
+    box.append(row);
+  };
+  if (list.length) {
+    for (const [name, c] of list) item(name, (c.from === me ? "You: " : "") + c.last, timeAgo(c.at));
+  }
+  const friends = store.get(friendKey(), []).filter(f => !convos[f]);
+  if (friends.length) {
+    box.append(el("div", "list-label", "Friends"));
+    for (const f of friends) item(f, onlineSet.has(f) ? "Online · say hi!" : "Tap to start a chat", "");
+  }
+  if (!list.length && !friends.length) box.append(el("p", "empty", "No chats yet. Type a username above to start one."));
 }
 function addDmBubble(m) {
   const box = $("dmList");
@@ -1500,13 +1593,24 @@ $("dmForm").onsubmit = (e) => {
   sendLobby({ type: "dm", to: dmWith, text });
   $("dmInput").value = "";
 };
-$("dmBack").onclick = () => { dmWith = null; goHome(); };
+$("newChatForm").onsubmit = (e) => {
+  e.preventDefault();
+  const name = clean($("newChatInput").value);
+  if (!NAME_RE.test(name)) return toast("Type a username (3–20 letters, numbers or _)");
+  if (name === me) return toast("That's you! 😄");
+  $("newChatInput").value = "";
+  openDm(name);
+};
+$("dmBack").onclick = closeConvo;
 $("dmVoice").onclick = () => placeCall("audio", dmWith);
 $("dmVideo").onclick = () => placeCall("video", dmWith);
+document.querySelectorAll(".tabsnav [data-page]").forEach(b => b.onclick = () => b.dataset.page === "chats" ? openChats() : goHome());
+$("brandHome").onclick = (e) => { e.preventDefault(); goHome(); };
+$("seeChats").onclick = () => openChats();
 function updateMsgBadges() {
   const total = Object.values(unread).reduce((a, b) => a + b, 0);
   document.title = total ? `(${total}) Call Web` : "Call Web";
-  $("msgCount").textContent = total ? `${total} unread` : "";
+  $("chatsBadge").textContent = total; $("chatsBadge").classList.toggle("hidden", !total);
 }
 
 // ======================================================================
@@ -1557,8 +1661,8 @@ function rowButtons(name, withMsg) {
 
 function renderConvos() {
   const box = $("convos"); box.innerHTML = "";
-  const list = Object.entries(convos).sort((a, b) => b[1].at - a[1].at).slice(0, 8);
-  if (!list.length) { box.append(el("p", "empty", "No messages yet. Tap 💬 next to a friend to send one.")); return; }
+  const list = Object.entries(convos).sort((a, b) => b[1].at - a[1].at).slice(0, 4);
+  if (!list.length) { box.append(el("p", "empty", "No chats yet. Open the Chats page to send a message.")); return; }
   for (const [name, c] of list) {
     const row = el("div", "person"); row.style.cursor = "pointer";
     const n = el("div", "n"); n.append(el("b", "", name));
@@ -1614,7 +1718,7 @@ function renderFriends() {
     const n = el("div", "n"); n.append(el("b", "", name), el("span", "", onlineSet.has(name) ? "Online" : "Offline"));
     const rm = el("button", "icon ghosty", "✕"); rm.title = "Remove friend";
     rm.onclick = () => { store.set(friendKey(), store.get(friendKey(), []).filter(x => x !== name)); renderHome(); };
-    row.append(personAvatar(name), n, ...rowButtons(name, true), rm);
+    row.append(personAvatar(name), n, ...rowButtons(name, false), rm);
     box.append(row);
   }
 }
@@ -1638,12 +1742,13 @@ function renderHome() {
   $("greeting").textContent = `${hi}, ${me} 👋`;
   $("myName").textContent = me; setAv("meAvatar", me);
   renderConvos(); renderHistory(); renderFriends(); renderMeets(); updateMsgBadges();
+  $("myName").textContent = me;
 }
 
 let presenceTimer;
 function checkPresence() {
   if (!me) return;
-  const names = [...new Set([...store.get(friendKey(), []), ...store.get(histKey(), []).map(c => c.peer), ...Object.keys(convos)])].slice(0, 50);
+  const names = [...new Set([dmWith, ...store.get(friendKey(), []), ...store.get(histKey(), []).map(c => c.peer), ...Object.keys(convos)].filter(Boolean))].slice(0, 50);
   if (names.length) sendLobby({ type: "presence", names });
 }
 function startPresence() { clearInterval(presenceTimer); checkPresence(); presenceTimer = setInterval(checkPresence, 15000); }
