@@ -1,6 +1,13 @@
 # 📞 Call Web
 
-A website where you can video call a friend. Start a call, send your friend the link (or the code, like `blue-fox-42`), and you're talking. Two people per call.
+A website for calling friends, like FaceTime in your browser.
+
+- Pick a **call name** (e.g. `jack`). It's saved on your device.
+- Type a friend's call name and tap 📞 for a **voice call** or 🎥 for a **video call**.
+- Their screen **rings**, and they tap Answer or Decline.
+- In a call you can mute, turn your camera off, flip the camera, and hang up.
+- Your friend needs the site open to get your call.
+- The first device to use a name keeps it. If you clear Safari's website data, you'll need a new name.
 
 Runs on Cloudflare's **free** plan.
 

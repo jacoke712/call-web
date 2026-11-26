@@ -1,24 +1,21 @@
 // Call Web — Cloudflare Worker
-// Serves the website and passes call setup messages between the two people in a room.
+// Serves the website and passes call messages (ring, answer, hang up…) between people.
+// The actual voice/video goes straight between the two devices.
 import { DurableObject } from "cloudflare:workers";
 
-const MAX_PEOPLE = 2;
+const NAME_RE = /^[a-z0-9_]{2,20}$/;
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // /ws/<room-code>  ->  the room's Durable Object
-    const ws = url.pathname.match(/^\/ws\/([a-z0-9-]{3,40})$/i);
-    if (ws) {
+    if (url.pathname === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") {
         return new Response("Expected a WebSocket", { status: 426 });
       }
-      const id = env.ROOMS.idFromName(ws[1].toLowerCase());
-      return env.ROOMS.get(id).fetch(request);
+      return env.LOBBY.get(env.LOBBY.idFromName("lobby")).fetch(request);
     }
 
-    // /api/ice  ->  connection servers (adds Cloudflare TURN if you set it up)
     if (url.pathname === "/api/ice") {
       return Response.json({ iceServers: await getIceServers(env) });
     }
@@ -27,6 +24,7 @@ export default {
   },
 };
 
+// Connection helpers. Adds Cloudflare TURN if TURN_KEY_ID + TURN_KEY_API_TOKEN are set.
 async function getIceServers(env) {
   const fallback = [{ urls: "stun:stun.cloudflare.com:3478" }];
   if (!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) return fallback;
@@ -44,53 +42,75 @@ async function getIceServers(env) {
     );
     if (!res.ok) return fallback;
     const data = await res.json();
-    return data.iceServers || fallback;
+    return data.iceServers?.length ? data.iceServers : fallback;
   } catch {
     return fallback;
   }
 }
 
-// One Room per room code. It only relays messages; audio/video goes straight between browsers.
-export class Room extends DurableObject {
+// One Lobby for everyone. Knows who is online and passes messages to the right person.
+export class Lobby extends DurableObject {
   async fetch(request) {
-    const people = this.ctx.getWebSockets();
-    if (people.length >= MAX_PEOPLE) {
-      return new Response("Room is full", { status: 403 });
+    const url = new URL(request.url);
+    const name = (url.searchParams.get("name") || "").toLowerCase();
+    const key = url.searchParams.get("key") || "";
+    if (!NAME_RE.test(name) || key.length < 16 || key.length > 64) {
+      return new Response("Bad name", { status: 400 });
+    }
+
+    // A name belongs to the first device that uses it (stops others pretending to be you).
+    const owner = await this.ctx.storage.get("name:" + name);
+    if (owner && owner !== key) {
+      return this.reject("taken");
+    }
+    if (!owner) await this.ctx.storage.put("name:" + name, key);
+
+    // Same person opening the site again: close their old tab.
+    for (const old of this.socketsFor(name)) {
+      try { old.close(4000, "opened elsewhere"); } catch {}
     }
 
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    this.ctx.acceptWebSocket(server);
-
-    // First person in is "polite" = false, second is true (helps avoid call clashes)
-    const polite = people.length > 0;
-    server.send(JSON.stringify({ type: "welcome", polite, others: people.length }));
-    for (const other of people) other.send(JSON.stringify({ type: "peer-joined" }));
-
+    this.ctx.acceptWebSocket(server, [name]);
+    server.serializeAttachment({ name });
+    server.send(JSON.stringify({ type: "hello", name }));
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  async webSocketMessage(ws, message) {
-    if (typeof message !== "string" || message.length > 64_000) return;
-    for (const other of this.ctx.getWebSockets()) {
-      if (other !== ws) other.send(message);
+  // Accept the socket just to tell the browser why, then close it.
+  reject(reason) {
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    server.accept();
+    server.send(JSON.stringify({ type: "error", reason }));
+    server.close(4001, reason);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  socketsFor(name) {
+    return this.ctx.getWebSockets(name);
+  }
+
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== "string" || raw.length > 64_000) return;
+    let msg;
+    try { msg = JSON.parse(raw); } catch { return; }
+    const from = ws.deserializeAttachment()?.name;
+    const to = String(msg.to || "").toLowerCase();
+    if (!from || !NAME_RE.test(to) || to === from) return;
+
+    const targets = this.socketsFor(to);
+    if (!targets.length) {
+      if (msg.type === "ring") ws.send(JSON.stringify({ type: "unavailable", from: to }));
+      return;
     }
+    msg.from = from;
+    delete msg.to;
+    const out = JSON.stringify(msg);
+    for (const t of targets) t.send(out);
   }
 
-  async webSocketClose(ws) {
-    this.leave(ws);
-  }
-
-  async webSocketError(ws) {
-    this.leave(ws);
-  }
-
-  leave(ws) {
-    for (const other of this.ctx.getWebSockets()) {
-      if (other !== ws) {
-        try { other.send(JSON.stringify({ type: "peer-left" })); } catch {}
-      }
-    }
-    try { ws.close(1000, "bye"); } catch {}
-  }
+  async webSocketClose() {}
+  async webSocketError() {}
 }
