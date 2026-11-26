@@ -268,7 +268,12 @@ async function getMedia(kind) {
       kind === "video" ? { audio, video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } } } : { audio });
   } catch (e) {
     if (kind === "video") {
-      try { const s = await navigator.mediaDevices.getUserMedia({ audio }); toast("Camera blocked – voice only"); return s; } catch {}
+      try { const s = await navigator.mediaDevices.getUserMedia({ audio }); toast("No camera – they'll hear you but not see you"); return s; } catch {}
+    }
+    // No mic either (common on PCs): join anyway so you can still hear and see them.
+    if (e.name === "NotFoundError" || e.name === "OverconstrainedError" || e.name === "NotReadableError") {
+      toast("No microphone found – you can listen only", 5000);
+      return new MediaStream();
     }
     throw e;
   }
@@ -290,7 +295,7 @@ async function placeCall(kind) {
   try {
     call.stream = await getMedia(kind);
   } catch {
-    return endCall("Please allow the microphone (Settings → Safari → Microphone)");
+    return endCall("Please allow the microphone in your browser settings");
   }
   if (!call) return;                     // cancelled while asking for permission
   addRecent(to);
@@ -306,7 +311,7 @@ async function answer() {
     call.stream = await getMedia(call.kind);
   } catch {
     send({ to: call.peer, type: "hangup", id: call.id });
-    return endCall("Please allow the microphone (Settings → Safari → Microphone)");
+    return endCall("Please allow the microphone in your browser settings");
   }
   addRecent(call.peer);
   await startMedia();
@@ -319,6 +324,7 @@ async function startMedia() {
   const pc = new RTCPeerConnection({ iceServers });
   call.pc = pc;
   call.stream.getTracks().forEach(t => pc.addTrack(t, call.stream));
+  if (!call.stream.getAudioTracks().length) pc.addTransceiver("audio", { direction: "recvonly" });
   if (call.kind === "video" && !call.stream.getVideoTracks().length) {
     pc.addTransceiver("video", { direction: "recvonly" });
   }
