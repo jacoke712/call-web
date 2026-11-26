@@ -2,6 +2,7 @@
   "name": "call-web",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  "workers_dev": true,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
