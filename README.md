@@ -2,12 +2,11 @@
 
 A website for calling friends, like FaceTime in your browser.
 
-- Pick a **call name** (e.g. `jack`). It's saved on your device.
-- Type a friend's call name and tap 📞 for a **voice call** or 🎥 for a **video call**.
-- Their screen **rings**, and they tap Answer or Decline.
-- In a call you can mute, turn your camera off, flip the camera, and hang up.
+- **Sign up / log in** on the front page. You must be logged in to use it.
+- **Calls:** type a friend's username, tap 📞 for voice or 🎥 for video. Their screen rings.
+- **Meetings:** tap *New meeting*, then 🔗 to invite. Up to **12 people**. Others join with the code (like `abc-defg`) or the link.
 - Your friend needs the site open to get your call.
-- The first device to use a name keeps it. If you clear Safari's website data, you'll need a new name.
+- Passwords are stored safely (hashed), never as plain text.
 
 Runs on Cloudflare's **free** plan.
 

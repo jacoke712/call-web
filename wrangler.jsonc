@@ -6,13 +6,17 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/ws", "/api/*"]
+    "run_worker_first": ["/ws", "/ws/*", "/api/*"]
   },
   "durable_objects": {
-    "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }]
+    "bindings": [
+      { "name": "LOBBY", "class_name": "Lobby" },
+      { "name": "MEETINGS", "class_name": "Meeting" }
+    ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Room"] },
-    { "tag": "v2", "new_sqlite_classes": ["Lobby"], "deleted_classes": ["Room"] }
+    { "tag": "v2", "new_sqlite_classes": ["Lobby"], "deleted_classes": ["Room"] },
+    { "tag": "v3", "new_sqlite_classes": ["Meeting"] }
   ]
 }
