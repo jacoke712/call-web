@@ -70,6 +70,15 @@
   .bar .round { width:62px; height:62px; font-size:24px; }
   #tapSound { position:absolute; left:50%; top:45%; transform:translate(-50%,-50%); background:var(--accent); color:#fff;
               font-weight:600; padding:16px 22px; border-radius:30px; }
+  .meters { position:absolute; left:16px; top:calc(64px + env(safe-area-inset-top)); background:rgba(0,0,0,.5);
+            padding:10px 12px; border-radius:12px; font-size:13px; display:grid; gap:6px; z-index:2; }
+  .meter { display:flex; align-items:center; gap:8px; }
+  .meter span { width:62px; }
+  .meter i { display:block; width:90px; height:8px; border-radius:4px; background:#333; overflow:hidden; }
+  .meter b { display:block; height:100%; width:0; background:var(--green); transition:width .1s; }
+  select { font:inherit; width:100%; padding:12px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
+  .testrow { display:flex; gap:8px; align-items:center; margin-top:8px; }
+  .testrow button { background:#2a303b; flex:none; }
   #toast { position:fixed; left:50%; top:20px; transform:translateX(-50%); background:#2a303b; padding:10px 16px;
            border-radius:12px; font-size:15px; z-index:9; }
 </style>
@@ -105,6 +114,10 @@
 
     <h2>Recent</h2>
     <div id="recents"></div>
+    <h2>Microphone</h2>
+    <select id="micSelect"><option value="">Default mic</option></select>
+    <div class="testrow"><button id="testBtn">Test my mic</button>
+      <div class="meter" style="flex:1"><i style="width:100%"><b id="testBar"></b></i></div></div>
     <p class="empty" style="margin-top:22px">Keep this page open to get calls.</p>
   </div>
 </section>
@@ -131,6 +144,10 @@
   <div id="voiceView"><div class="big-avatar" id="callAvatar"></div><div class="who" id="callWho"></div><div class="timer" id="voiceTimer">Connecting…</div></div>
   <video id="localVideo" class="mirror" autoplay playsinline muted></video>
   <div id="callTop" class="hidden"></div>
+  <div class="meters">
+    <div class="meter"><span>🎤 You</span><i><b id="meMeter"></b></i></div>
+    <div class="meter"><span>🔊 Them</span><i><b id="themMeter"></b></i></div>
+  </div>
   <button id="tapSound" class="hidden">🔊 Tap to turn on sound</button>
   <div class="bar">
     <button class="round" id="micBtn" title="Mute">🎤</button>
@@ -263,6 +280,8 @@ async function onMessage(msg) {
 
 async function getMedia(kind) {
   const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  const chosen = store.get("mic", "");
+  if (chosen) audio.deviceId = { ideal: chosen };
   try {
     return await navigator.mediaDevices.getUserMedia(
       kind === "video" ? { audio, video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } } } : { audio });
@@ -280,7 +299,7 @@ async function getMedia(kind) {
 }
 
 async function placeCall(kind) {
-  unlockAudio();
+  unlockAudio(); stopTest();
   const to = clean($("toInput").value);
   if (!NAME_RE.test(to)) return toast("Type your friend's call name first");
   if (to === myName) return toast("You can't call yourself 😄");
@@ -288,6 +307,7 @@ async function placeCall(kind) {
   if (call) return;
 
   call = { id: crypto.randomUUID(), peer: to, kind, outgoing: true };
+  prepareRemote();
   $("outAvatar").textContent = to[0];
   $("outWho").textContent = to;
   $("outWhat").textContent = "Calling…";
@@ -306,7 +326,9 @@ async function placeCall(kind) {
 
 async function answer() {
   if (!call) return;
+  stopTest();
   unlockAudio(); stopRing(); clearTimeout(noAnswerTimer);
+  prepareRemote();
   try {
     call.stream = await getMedia(call.kind);
   } catch {
@@ -332,10 +354,10 @@ async function startMedia() {
   pc.onicecandidate = ({ candidate }) => {
     if (candidate) send({ to: call?.peer, id: call?.id, type: "signal", candidate });
   };
-  pc.ontrack = ({ streams, track }) => {
-    const s = streams[0] || new MediaStream([track]);
-    $("remoteAudio").srcObject = s;
-    $("remoteVideo").srcObject = s;
+  pc.ontrack = ({ track }) => {
+    call.remote.addTrack(track);
+    if (track.kind === "video") $("remoteVideo").srcObject = call.remote;
+    $("remoteAudio").srcObject = call.remote;
     playRemote();
   };
   pc.onconnectionstatechange = () => {
@@ -361,6 +383,52 @@ async function startMedia() {
   $("micBtn").classList.remove("off"); $("camBtn").classList.remove("off");
   setClock("Connecting…");
   show("call");
+  startMeters();
+}
+
+// ---------- Sound bars ----------
+let meterTimer, meAnalyser;
+function analyserFor(stream) {
+  if (!actx || !stream.getAudioTracks().length) return null;
+  const src = actx.createMediaStreamSource(stream), an = actx.createAnalyser();
+  an.fftSize = 512; src.connect(an); return an;
+}
+function levelOf(an) {
+  if (!an) return 0;
+  const d = new Uint8Array(an.fftSize); an.getByteTimeDomainData(d);
+  let peak = 0; for (const v of d) peak = Math.max(peak, Math.abs(v - 128));
+  return Math.min(1, peak / 50);
+}
+function startMeters() {
+  clearInterval(meterTimer);
+  meAnalyser = analyserFor(call.stream);
+  let lastEnergy = null;
+  meterTimer = setInterval(async () => {
+    if (!call?.pc) return clearInterval(meterTimer);
+    const t = call.stream.getAudioTracks()[0];
+    $("meMeter").style.width = (t && t.enabled ? levelOf(meAnalyser) : 0) * 100 + "%";
+    let them = 0;
+    try {
+      (await call.pc.getStats()).forEach(r => {
+        if (r.type === "inbound-rtp" && (r.kind || r.mediaType) === "audio") {
+          if (typeof r.audioLevel === "number") them = Math.max(them, r.audioLevel * 3);
+          else if (typeof r.totalAudioEnergy === "number") {
+            if (lastEnergy !== null) them = Math.max(them, Math.sqrt((r.totalAudioEnergy - lastEnergy) / 0.25) * 3);
+            lastEnergy = r.totalAudioEnergy;
+          }
+        }
+      });
+    } catch {}
+    $("themMeter").style.width = Math.min(1, them) * 100 + "%";
+  }, 250);
+}
+
+// Called straight from a tap: gets the speaker ready before the other person's sound arrives.
+function prepareRemote() {
+  call.remote = new MediaStream();
+  const a = $("remoteAudio"); a.muted = false; a.volume = 1;
+  a.srcObject = call.remote; a.play().catch(() => {});
+  $("remoteVideo").srcObject = call.remote; $("remoteVideo").play().catch(() => {});
 }
 
 function playRemote() {
@@ -387,7 +455,8 @@ function setClock(t) {
 }
 
 function endCall(message, silent) {
-  stopRing(); clearTimeout(noAnswerTimer); clearInterval(clockTimer);
+  stopRing(); clearTimeout(noAnswerTimer); clearInterval(clockTimer); clearInterval(meterTimer);
+  $("meMeter").style.width = "0"; $("themMeter").style.width = "0";
   if (call) {
     call.pc?.close();
     call.stream?.getTracks().forEach(t => t.stop());
@@ -435,6 +504,43 @@ $("flipBtn").onclick = async () => {
     $("localVideo").classList.toggle("mirror", facing === "user");
   } catch { toast("Couldn't switch camera"); }
 };
+
+// ---------- Mic chooser ----------
+async function listMics() {
+  try {
+    const mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+    const sel = $("micSelect"), chosen = store.get("mic", "");
+    sel.innerHTML = '<option value="">Default mic</option>';
+    mics.forEach((m, i) => {
+      if (!m.deviceId || m.deviceId === "default") return;
+      const o = document.createElement("option");
+      o.value = m.deviceId; o.textContent = m.label || `Mic ${i + 1}`;
+      if (m.deviceId === chosen) o.selected = true;
+      sel.append(o);
+    });
+  } catch {}
+}
+$("micSelect").onchange = () => { store.set("mic", $("micSelect").value); stopTest(); };
+let testStream, testTimer;
+function stopTest() {
+  clearInterval(testTimer); testStream?.getTracks().forEach(t => t.stop()); testStream = null;
+  $("testBar").style.width = "0"; $("testBtn").textContent = "Test my mic";
+}
+$("testBtn").onclick = async () => {
+  unlockAudio();
+  if (testStream) return stopTest();
+  try {
+    const chosen = store.get("mic", "");
+    testStream = await navigator.mediaDevices.getUserMedia({ audio: chosen ? { deviceId: { exact: chosen } } : true });
+  } catch (e) { return toast(e.name === "NotFoundError" ? "No microphone found" : "Mic blocked – allow it in browser settings"); }
+  $("testBtn").textContent = "Stop test";
+  const an = analyserFor(testStream);
+  testTimer = setInterval(() => { $("testBar").style.width = levelOf(an) * 100 + "%"; }, 100);
+  listMics();
+  toast("Talk now – the bar should move");
+};
+navigator.mediaDevices?.addEventListener?.("devicechange", listMics);
+listMics();
 
 // ---------- Name ----------
 $("setupForm").onsubmit = (e) => {
