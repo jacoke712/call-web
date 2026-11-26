@@ -208,6 +208,65 @@
   .tile.novideo video { visibility:hidden; }
   .tile:not(.novideo) .tav { display:none; }
 
+  /* ---------- New features ---------- */
+  .round, .icon { position:relative; }
+  .badge { position:absolute; top:-3px; right:-3px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:var(--red);
+           color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center; }
+  .ubadge { background:var(--red); color:#fff; font-size:12px; font-weight:700; border-radius:10px; padding:2px 7px; flex:none; }
+  .bar { flex-wrap:wrap; gap:12px; }
+  .bar .round { width:56px; height:56px; font-size:22px; }
+  .round.on { background:#fff; color:#000; }
+  #reactPicker { position:fixed; left:50%; bottom:calc(104px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:rgba(23,27,34,.96);
+                 border-radius:40px; padding:6px; display:flex; gap:2px; z-index:9; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  #reactPicker button { width:50px; height:50px; padding:0; font-size:27px; background:none; border-radius:50%; }
+  #reactPicker button.on { background:#d97706; }
+  #chatPanel { position:fixed; right:12px; top:12px; bottom:calc(100px + env(safe-area-inset-bottom)); width:min(370px, calc(100vw - 24px));
+               background:rgba(23,27,34,.97); border-radius:20px; z-index:9; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  .panel-head { display:flex; justify-content:space-between; align-items:center; padding:12px 14px 12px 18px; font-weight:700; border-bottom:1px solid var(--line); }
+  .panel-head button { width:34px; height:34px; padding:0; border-radius:50%; background:rgba(255,255,255,.08); }
+  .msgs { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:8px; }
+  .msg { max-width:80%; align-self:flex-start; background:#2a303b; padding:8px 12px; border-radius:18px 18px 18px 5px; overflow-wrap:anywhere; white-space:pre-wrap; line-height:1.35; }
+  .msg.mine { align-self:flex-end; background:var(--accent); border-radius:18px 18px 5px 18px; }
+  .msg .who { font-size:12px; color:#c3cad6; font-weight:700; margin-bottom:2px; }
+  .msg .time { font-size:11px; opacity:.65; margin-top:3px; text-align:right; }
+  .msgs .empty { text-align:center; margin:auto; }
+  .msgform { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line); }
+  .msgform input { flex:1; min-width:0; padding:12px; }
+  .msgform button { background:var(--accent); color:#fff; font-weight:600; padding:12px 16px; }
+  #floatLayer { position:fixed; inset:0; pointer-events:none; z-index:7; overflow:hidden; }
+  .float { position:absolute; bottom:120px; font-size:46px; text-align:center; animation:floatUp 3.2s ease-out forwards; }
+  .float small { display:block; font-size:12px; background:rgba(0,0,0,.55); border-radius:8px; padding:2px 7px; margin-top:2px; }
+  @keyframes floatUp { 0%{transform:translateY(0) scale(.5);opacity:0} 12%{opacity:1;transform:translateY(-30px) scale(1.15)} 100%{transform:translateY(-55vh) scale(1);opacity:0} }
+  .tile .hand { position:absolute; top:8px; left:8px; font-size:22px; background:#d97706; border-radius:50%; width:40px; height:40px; display:grid; place-items:center; }
+  .tile.screen video { object-fit:contain; background:#000; }
+  .tile.focus { position:fixed; inset:0; z-index:6; border-radius:0; }
+  .tile { cursor:pointer; }
+  #remoteVideo.contain { object-fit:contain; }
+  .avatar { background-size:cover; background-position:center; overflow:hidden; }
+  .avatar .avt { pointer-events:none; line-height:1; }
+  .avatar.emoji .avt { font-size:1.3em; }
+  .avatar.xl { width:112px; height:112px; font-size:46px; margin:0 auto; }
+  .big-avatar .avt, .tav .avatar .avt { font-size:inherit; }
+  .tav .avatar { width:30%; max-width:96px; height:auto; aspect-ratio:1; font-size:clamp(18px,4vw,38px); }
+  button.me-chip { border:0; color:var(--text); font:inherit; cursor:pointer; padding:6px 12px 6px 6px; }
+  /* Private messages screen */
+  #dm { position:fixed; inset:0; z-index:4; background:var(--bg); display:flex; flex-direction:column; }
+  .dm-head { display:flex; align-items:center; gap:12px; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .dm-head .back { background:rgba(255,255,255,.08); width:42px; height:42px; padding:0; border-radius:50%; font-size:20px; }
+  .dm-head .n { flex:1; min-width:0; } .dm-head .n b { display:block; font-size:17px; } .dm-head .n span { font-size:13px; color:var(--muted); }
+  #dmList { flex:1; width:100%; max-width:820px; margin:0 auto; }
+  #dmForm { width:100%; max-width:820px; margin:0 auto; padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
+  /* Profile editor */
+  .modal .card { max-height:92dvh; overflow-y:auto; }
+  .prof-preview { text-align:center; margin-bottom:14px; } .prof-preview b { display:block; margin-top:10px; font-size:18px; }
+  .prof-photo { display:flex; gap:8px; justify-content:center; margin-bottom:18px; flex-wrap:wrap; }
+  label.btn { cursor:pointer; }
+  .emoji-grid { display:grid; grid-template-columns:repeat(9,1fr); gap:5px; margin-bottom:16px; }
+  .emoji-grid button { padding:8px 0; font-size:22px; background:var(--bg); border-radius:10px; }
+  .emoji-grid button.on, .swatches button.on { outline:3px solid #fff; outline-offset:2px; }
+  .swatches { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:8px; padding:4px; }
+  .swatches button { width:34px; height:34px; border-radius:50%; padding:0; }
+
   #toast { position:fixed; left:50%; top:20px; transform:translateX(-50%); background:#2a303b; padding:10px 16px;
            border-radius:12px; font-size:15px; z-index:20; max-width:90vw; text-align:center; }
 </style>
@@ -307,7 +366,7 @@
   <nav class="nav"><div class="wrap">
     <a class="brand" href="#">📞 Call Web</a>
     <div class="navlinks" style="gap:10px">
-      <span class="me-chip"><span class="avatar sm" id="meAvatar"></span><b id="myName"></b></span>
+      <button class="me-chip" id="profileBtn" title="Edit profile"><span class="avatar sm" id="meAvatar"></span><b id="myName"></b> ✏️</button>
       <button class="btn ghost" id="logoutBtn">Log out</button>
     </div>
   </div></nav>
@@ -320,6 +379,7 @@
         <input id="toInput" class="lower" placeholder="Type a username to call" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off">
         <button class="icon voice" id="voiceBtn" title="Voice call">📞</button>
         <button class="icon video" id="videoBtn" title="Video call">🎥</button>
+        <button class="icon" id="msgBtn" title="Message" style="background:#d97706">💬</button>
       </div>
     </header>
 
@@ -339,9 +399,15 @@
     </div>
 
     <div class="cols">
+      <div class="stack">
+      <div class="card">
+        <h2>Messages <span class="count" id="msgCount"></span></h2>
+        <div id="convos"></div>
+      </div>
       <div class="card">
         <h2>Recent calls <button class="small" id="clearHistory">Clear</button></h2>
         <div id="history"></div>
+      </div>
       </div>
       <div class="stack">
         <div class="card">
@@ -394,6 +460,9 @@
     <button class="round" data-act="mic" title="Mute">🎤</button>
     <button class="round" data-act="cam" id="camBtn" title="Camera on/off">📷</button>
     <button class="round" data-act="flip" id="flipBtn" title="Flip camera">🔄</button>
+    <button class="round" data-act="screen" title="Share screen">🖥️</button>
+    <button class="round" data-act="react" title="Reactions">😀</button>
+    <button class="round" data-act="chat" title="Chat">💬<span class="badge hidden"></span></button>
     <button class="round red" id="hangBtn" title="Hang up">✖</button>
   </div>
 </section>
@@ -409,31 +478,175 @@
     <button class="round" data-act="mic" title="Mute">🎤</button>
     <button class="round" data-act="cam" title="Camera on/off">📷</button>
     <button class="round" data-act="flip" title="Flip camera">🔄</button>
+    <button class="round" data-act="screen" title="Share screen">🖥️</button>
+    <button class="round" data-act="react" title="Reactions">😀</button>
+    <button class="round" data-act="chat" title="Chat">💬<span class="badge hidden"></span></button>
     <button class="round" id="inviteBtn" title="Invite">🔗</button>
     <button class="round red" id="leaveBtn" title="Leave">✖</button>
   </div>
 </section>
+
+<!-- ========== Private messages ========== -->
+<section id="dm" class="hidden">
+  <div class="dm-head">
+    <button class="back" id="dmBack" title="Back">←</button>
+    <div class="avatar" id="dmAvatar"></div>
+    <div class="n"><b id="dmName"></b><span id="dmStatus"></span></div>
+    <button class="icon mini voice" id="dmVoice" title="Voice call">📞</button>
+    <button class="icon mini video" id="dmVideo" title="Video call">🎥</button>
+  </div>
+  <div class="msgs" id="dmList"></div>
+  <form class="msgform" id="dmForm"><input id="dmInput" placeholder="Message…" maxlength="1000" autocomplete="off"><button type="submit">Send</button></form>
+</section>
+
+<!-- Reactions, chat panel and floating emojis (calls + meetings) -->
+<div id="reactPicker" class="hidden">
+  <button data-emoji="👍">👍</button><button data-emoji="❤️">❤️</button><button data-emoji="😂">😂</button>
+  <button data-emoji="🎉">🎉</button><button data-emoji="😮">😮</button><button data-emoji="👏">👏</button>
+  <button id="handBtn" title="Raise hand">✋</button>
+</div>
+<div id="chatPanel" class="hidden">
+  <div class="panel-head"><span id="chatTitle">Chat</span><button id="chatClose" title="Close">✕</button></div>
+  <div class="msgs" id="panelMsgs"></div>
+  <form class="msgform" id="panelForm"><input id="panelInput" placeholder="Send a message…" maxlength="500" autocomplete="off"><button type="submit">Send</button></form>
+</div>
+<div id="floatLayer"></div>
+
+<!-- Profile editor -->
+<div id="profileModal" class="modal hidden">
+  <div class="card">
+    <button class="close" id="profClose" aria-label="Close">✕</button>
+    <h3>Your profile</h3>
+    <div class="prof-preview"><div class="avatar xl" id="profPreview"></div><b id="profName"></b></div>
+    <div class="prof-photo">
+      <label class="btn ghost">📷 Upload photo<input type="file" accept="image/*" id="photoInput" hidden></label>
+      <button class="btn ghost" id="photoRemove">Remove photo</button>
+    </div>
+    <h2>Or pick an emoji</h2>
+    <div class="emoji-grid" id="emojiGrid"></div>
+    <h2>Colour</h2>
+    <div class="swatches" id="swatches"></div>
+    <div class="err" id="profErr"></div>
+    <button class="primary" id="profSave">Save</button>
+  </div>
+</div>
 
 <button id="tapSound" class="tapSound hidden">🔊 Tap to turn on sound</button>
 <div id="toast" class="hidden"></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-const SCREENS = ["landing", "home", "outgoing", "incoming", "call", "meeting"];
-function show(name) { SCREENS.forEach(s => $(s).classList.toggle("hidden", s !== name)); }
+const SCREENS = ["landing", "home", "outgoing", "incoming", "call", "meeting", "dm"];
+function show(name) {
+  SCREENS.forEach(s => $(s).classList.toggle("hidden", s !== name));
+  if (name !== "call" && name !== "meeting") { $("reactPicker").classList.add("hidden"); $("chatPanel").classList.add("hidden"); }
+}
 const NAME_RE = /^[a-z0-9_]{3,20}$/;
 const CODE_RE = /^[a-z]{3}-[a-z]{4}$/;
 const clean = (s) => s.trim().toLowerCase().replace(/\s+/g, "_");
-
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 let me = null;          // my username when logged in
 let call = null;        // 1-to-1 call
 let meet = null;        // meeting
 let iceServers = null;
+const ctx = () => call || meet;   // whichever one is happening
+
+// ======================================================================
+// Profiles (photo / emoji / colour)
+// ======================================================================
+const PALETTE = ["#3d8bfd", "#8e4ec6", "#30a46c", "#e5484d", "#d97706", "#0e7490", "#db2777", "#475569"];
+const EMOJIS = ["😎", "🦊", "🐱", "🐶", "🐼", "🦁", "🐸", "🐵", "🦄", "🐙", "👾", "🤖", "⚽", "🎮", "🍕", "🚀"];
+const profiles = new Map();
+const wanted = new Set(); let profTimer;
+function needProfile(name) {
+  if (!name || profiles.has(name) || wanted.has(name)) return;
+  wanted.add(name); clearTimeout(profTimer); profTimer = setTimeout(fetchProfiles, 40);
+}
+async function fetchProfiles() {
+  const names = [...wanted]; wanted.clear();
+  if (!names.length || !me) return;
+  const data = await fetch("/api/profiles?names=" + names.join(",")).then(r => r.json()).catch(() => ({}));
+  names.forEach(n => profiles.set(n, data[n] || null));
+  refreshAvatars(names);
+}
+function paintAvatar(a, name, p = profiles.get(name)) {
+  let t = a.querySelector(".avt");
+  if (!t) { t = el("span", "avt"); a.prepend(t); }
+  a.style.backgroundColor = p?.color || "#2a3750";
+  a.style.backgroundImage = p?.photo ? `url(${p.photo})` : "";
+  t.textContent = p?.photo ? "" : (p?.emoji || (name || "?")[0].toUpperCase());
+  a.classList.toggle("emoji", !!(p?.emoji && !p?.photo));
+}
+function avatar(name, cls = "") {
+  const a = el("div", "avatar " + cls); a.dataset.av = name;
+  paintAvatar(a, name); needProfile(name);
+  return a;
+}
+function setAv(id, name) { const a = $(id); a.dataset.av = name; paintAvatar(a, name); needProfile(name); }
+function refreshAvatars(names) {
+  document.querySelectorAll("[data-av]").forEach(a => { if (!names || names.includes(a.dataset.av)) paintAvatar(a, a.dataset.av); });
+}
+
+// Profile editor
+let draft = null;
+$("profileBtn").onclick = () => {
+  const p = profiles.get(me) || {};
+  draft = { color: p.color || PALETTE[0], emoji: p.emoji || "", photo: p.photo || "" };
+  $("profName").textContent = me; $("profErr").textContent = "";
+  renderProfileEditor(); $("profileModal").classList.remove("hidden");
+};
+function renderProfileEditor() {
+  paintAvatar($("profPreview"), me, draft);
+  const g = $("emojiGrid"); g.innerHTML = "";
+  const none = el("button", draft.emoji ? "" : "on", "Aa"); none.style.fontSize = "16px"; none.title = "Use my first letter";
+  none.onclick = () => { draft.emoji = ""; renderProfileEditor(); }; g.append(none);
+  for (const e of EMOJIS) {
+    const b = el("button", draft.emoji === e ? "on" : "", e);
+    b.onclick = () => { draft.emoji = e; draft.photo = ""; renderProfileEditor(); }; g.append(b);
+  }
+  const sw = $("swatches"); sw.innerHTML = "";
+  for (const c of PALETTE) {
+    const b = el("button", draft.color === c ? "on" : ""); b.style.background = c;
+    b.onclick = () => { draft.color = c; renderProfileEditor(); }; sw.append(b);
+  }
+  $("photoRemove").classList.toggle("hidden", !draft.photo);
+}
+$("photoInput").onchange = async (e) => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  try { draft.photo = await shrinkPhoto(file); renderProfileEditor(); }
+  catch { $("profErr").textContent = "Couldn't open that picture. Try a different one."; }
+};
+// Make the photo small (160×160) so it loads fast everywhere
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const S = 160, side = Math.min(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement("canvas"); c.width = c.height = S;
+    c.getContext("2d").drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, S, S);
+    return c.toDataURL("image/jpeg", 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+$("photoRemove").onclick = () => { draft.photo = ""; renderProfileEditor(); };
+$("profClose").onclick = () => $("profileModal").classList.add("hidden");
+$("profileModal").onclick = (e) => { if (e.target === $("profileModal")) $("profileModal").classList.add("hidden"); };
+$("profSave").onclick = async () => {
+  $("profSave").disabled = true;
+  try {
+    const res = await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
+    const data = await res.json();
+    if (!res.ok) { $("profErr").textContent = data.error || "Couldn't save"; return; }
+    profiles.set(me, data); refreshAvatars([me]);
+    $("profileModal").classList.add("hidden"); toast("Profile saved ✨");
+  } catch { $("profErr").textContent = "Can't reach the server"; }
+  finally { $("profSave").disabled = false; }
+};
 
 // ======================================================================
 // Sign up / Log in
@@ -449,15 +662,12 @@ function setAuthMode(mode) {
   $("passInput").autocomplete = mode === "signup" ? "new-password" : "current-password";
   $("authErr").textContent = "";
 }
-function openAuth(mode) {
-  setAuthMode(mode); $("authModal").classList.remove("hidden");
-  setTimeout(() => $("userInput").focus(), 50);
-}
+function openAuth(mode) { setAuthMode(mode); $("authModal").classList.remove("hidden"); setTimeout(() => $("userInput").focus(), 50); }
 function closeAuth() { $("authModal").classList.add("hidden"); }
 document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => openAuth(b.dataset.auth));
 $("authClose").onclick = closeAuth;
 $("authModal").onclick = (e) => { if (e.target === $("authModal")) closeAuth(); };
-addEventListener("keydown", (e) => { if (e.key === "Escape") closeAuth(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") { closeAuth(); $("profileModal").classList.add("hidden"); } });
 $("tabSignup").onclick = () => setAuthMode("signup");
 $("tabLogin").onclick = () => setAuthMode("login");
 
@@ -471,24 +681,20 @@ $("authForm").onsubmit = async (e) => {
   $("authBtn").disabled = true;
   try {
     const res = await fetch(authMode === "signup" ? "/api/signup" : "/api/login", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password }),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }),
     });
     const data = await res.json();
     if (!res.ok) return err(data.error || "Something went wrong");
     $("passInput").value = ""; $("pass2Input").value = "";
-    closeAuth();
-    loggedIn(data.username);
+    closeAuth(); loggedIn(data.username);
   } catch { err("Can't reach the server. Check your internet."); }
   finally { $("authBtn").disabled = false; }
 };
-
 $("logoutBtn").onclick = async () => {
   closeLobby(); clearInterval(presenceTimer); onlineSet = new Set();
   await fetch("/api/logout", { method: "POST" }).catch(() => {});
-  me = null; show("landing"); scrollTo(0, 0);
+  me = null; profiles.clear(); show("landing"); scrollTo(0, 0);
 };
-
 function loggedIn(name) {
   me = name;
   goHome();
@@ -502,10 +708,7 @@ function loggedIn(name) {
 // ======================================================================
 let actx, ringTimer;
 function unlockAudio() {
-  try {
-    actx ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === "suspended") actx.resume();
-  } catch {}
+  try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch {}
 }
 document.addEventListener("touchend", unlockAudio, { passive: true });
 document.addEventListener("click", unlockAudio);
@@ -529,11 +732,14 @@ function startRing(incoming) {
 function stopRing() { clearInterval(ringTimer); ringTimer = null; }
 const joinSound = () => { beep(660, 0, 0.12, 0.12); beep(990, 0.13, 0.15, 0.12); };
 const leaveSound = () => { beep(990, 0, 0.12, 0.12); beep(660, 0.13, 0.15, 0.12); };
+const msgSound = () => { beep(1046, 0, 0.09, 0.1); beep(1318, 0.1, 0.12, 0.1); };
 
 // ======================================================================
-// Lobby connection (being online + getting calls)
+// Lobby connection (online status, calls, messages)
 // ======================================================================
 let lobby, online = false, retry = 0;
+let unread = {};     // username -> number of unread messages
+let convos = {};     // username -> { last, at, from }
 function wsUrl(path) { return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${path}`; }
 function connectLobby() {
   if (!me) return;
@@ -544,9 +750,8 @@ function connectLobby() {
     setOnline(false);
     if (e.code === 4000) { toast("Opened in another tab"); return; }
     if (e.code === 4003) { me = null; show("landing"); return; }
-    // Still logged in? (session might have run out)
     const who = await fetch("/api/me").then(r => r.json()).catch(() => ({ username: me }));
-    if (!who.username) { me = null; setAuthMode("login"); show("landing"); toast("Please log in again"); return; }
+    if (!who.username) { me = null; show("landing"); toast("Please log in again"); return; }
     setTimeout(connectLobby, Math.min(1000 * 2 ** retry++, 10000));
   };
 }
@@ -561,13 +766,11 @@ function setOnline(on) {
   online = on; $("onlineDot").classList.toggle("on", on);
   $("statusLine").textContent = on ? "You're online. Friends can call you." : "Connecting…";
 }
-
-// Handle messages one at a time, in order
 let chain = Promise.resolve();
 function queue(fn) { chain = chain.then(fn).catch(e => console.warn(e)); }
 
 // ======================================================================
-// Getting camera + mic
+// Camera, mic and connections
 // ======================================================================
 async function getMedia(kind, small) {
   const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
@@ -594,30 +797,73 @@ async function getIce() {
                  || [{ urls: "stun:stun.cloudflare.com:3478" }];
   return iceServers;
 }
-function addTracks(pc, stream, wantVideo) {
-  stream.getTracks().forEach(t => pc.addTrack(t, stream));
-  if (!stream.getAudioTracks().length) pc.addTransceiver("audio", { direction: "recvonly" });
-  if (wantVideo && !stream.getVideoTracks().length) pc.addTransceiver("video", { direction: "recvonly" });
-}
 const MIC_HELP = "Please allow the microphone in your browser settings";
 
+// Add my mic + camera (or screen) to a connection. Always keeps a video slot open
+// so screen sharing can start later without reconnecting.
+async function attachLocal(pc, c) {
+  for (const kind of ["audio", "video"]) {
+    const track = kind === "video" ? (c.screen || c.stream.getVideoTracks()[0] || null) : (c.stream.getAudioTracks()[0] || null);
+    const tr = pc.getTransceivers().find(t => t.receiver.track.kind === kind && !t.sender.track && !t.mine);
+    if (tr) {
+      tr.mine = true; tr.direction = "sendrecv";
+      if (track) await tr.sender.replaceTrack(track);
+    } else if (track) {
+      pc.addTrack(track, c.stream);
+    } else {
+      pc.addTransceiver(kind, { direction: "sendrecv" }).mine = true;
+    }
+  }
+}
+const videoSender = (pc) => pc.getTransceivers().find(t => t.receiver.track.kind === "video")?.sender;
+const activePCs = () => call?.pc ? [call.pc] : meet ? [...meet.peers.values()].map(p => p.pc) : [];
+
 // ======================================================================
-// 1-to-1 calls
+// Lobby messages
 // ======================================================================
 let noAnswerTimer, clockTimer;
 
 async function onLobby(msg) {
-  if (msg.type === "hello") { setOnline(true); startPresence(); return; }
+  if (msg.type === "hello") {
+    setOnline(true); unread = msg.unread || {}; convos = msg.convos || {};
+    startPresence(); if (!call && !meet && $("home").offsetParent !== null) renderHome();
+    return;
+  }
   if (msg.type === "presence") {
     onlineSet = new Set(msg.online || []);
-    if (!call && !meet) { renderFriends(); document.querySelectorAll(".dot[data-who]").forEach(d => d.classList.toggle("on", onlineSet.has(d.dataset.who))); }
+    if (!call && !meet) { renderFriends(); updateDots(); }
     return;
   }
 
+  // ----- Private messages -----
+  if (msg.type === "dm" || msg.type === "dmsent") {
+    const other = msg.type === "dm" ? msg.from : msg.to;
+    convos[other] = { last: msg.text.slice(0, 80), at: msg.at, from: msg.type === "dm" ? other : me };
+    if (dmWith === other && !$("dm").classList.contains("hidden")) {
+      addDmBubble({ from: msg.type === "dm" ? other : me, text: msg.text, at: msg.at });
+      if (msg.type === "dm") { sendLobby({ type: "dmread", with: other }); msgSound(); }
+    } else if (msg.type === "dm") {
+      unread[other] = (unread[other] || 0) + 1;
+      msgSound(); toast(`💬 ${other}: ${msg.text.slice(0, 60)}`, 4000);
+    }
+    if (!call && !meet && !$("home").classList.contains("hidden")) renderHome();
+    updateMsgBadges();
+    return;
+  }
+  if (msg.type === "dmhistory") {
+    if (msg.with !== dmWith) return;
+    $("dmList").innerHTML = "";
+    if (!msg.msgs.length) $("dmList").append(el("p", "empty", `Say hi to ${dmWith}! 👋`));
+    msg.msgs.forEach(addDmBubble);
+    return;
+  }
+  if (msg.type === "dmerror") { toast(`There's no one called "${msg.to}"`); if (dmWith === msg.to) goHome(); return; }
+
+  // ----- Calls -----
   if (msg.type === "ring") {
     if (call || meet) { sendLobby({ to: msg.from, type: "busy", id: msg.id }); return; }
-    call = { id: msg.id, peer: msg.from, kind: msg.kind === "video" ? "video" : "audio", outgoing: false };
-    $("inAvatar").textContent = call.peer[0];
+    call = { id: msg.id, peer: msg.from, kind: msg.kind === "video" ? "video" : "audio", outgoing: false, chat: [], unreadChat: 0 };
+    setAv("inAvatar", call.peer);
     $("inWho").textContent = call.peer;
     $("inWhat").textContent = call.kind === "video" ? "🎥 Video call…" : "📞 Voice call…";
     show("incoming"); startRing(true);
@@ -631,10 +877,21 @@ async function onLobby(msg) {
   if (msg.type === "unavailable") return endCall(`${call.peer} isn't online right now`);
   if (msg.type === "busy") return endCall(`${call.peer} is on another call`);
   if (msg.type === "hangup") return endCall(call.pc ? "Call ended" : (call.outgoing ? `${call.peer} declined` : "Missed call"));
+  if (msg.type === "chat") return receiveChat(call.peer, msg.text);
+  if (msg.type === "react") return showReaction(msg.emoji, call.peer);
+  if (msg.type === "screen") {
+    call.remoteScreen = !!msg.on;
+    if (typeof msg.cam === "boolean") call.remoteCam = msg.cam;
+    $("remoteVideo").classList.toggle("contain", !!msg.on);
+    if (msg.on) toast(`🖥️ ${call.peer} is sharing their screen`);
+    updateCallView(); return;
+  }
+  if (msg.type === "cam") { call.remoteCam = !!msg.on; updateCallView(); return; }
 
   if (msg.type === "accept" && call.outgoing) {
     clearTimeout(noAnswerTimer); stopRing();
     await startCallMedia();
+    await attachLocal(call.pc, call);
     await call.pc.setLocalDescription(await call.pc.createOffer());
     sendLobby({ to: call.peer, id: call.id, type: "signal", description: call.pc.localDescription });
     return;
@@ -644,6 +901,7 @@ async function onLobby(msg) {
     if (msg.description) {
       await call.pc.setRemoteDescription(msg.description);
       if (msg.description.type === "offer") {
+        await attachLocal(call.pc, call);
         await call.pc.setLocalDescription(await call.pc.createAnswer());
         sendLobby({ to: call.peer, id: call.id, type: "signal", description: call.pc.localDescription });
       }
@@ -653,17 +911,19 @@ async function onLobby(msg) {
   }
 }
 
-async function placeCall(kind) {
+// ======================================================================
+// 1-to-1 calls
+// ======================================================================
+async function placeCall(kind, to = clean($("toInput").value)) {
   unlockAudio(); stopTest();
-  const to = clean($("toInput").value);
   if (!NAME_RE.test(to)) return toast("Type your friend's username first");
   if (to === me) return toast("You can't call yourself 😄");
   if (!online) return toast("Not connected yet, try again in a sec");
   if (call || meet) return;
 
-  call = { id: crypto.randomUUID(), peer: to, kind, outgoing: true };
+  call = { id: crypto.randomUUID(), peer: to, kind, outgoing: true, chat: [], unreadChat: 0 };
   prepareRemote();
-  $("outAvatar").textContent = to[0];
+  setAv("outAvatar", to);
   $("outWho").textContent = to;
   show("outgoing");
   try { call.stream = await getMedia(kind); } catch { return endCall(MIC_HELP); }
@@ -683,7 +943,7 @@ async function answer() {
   sendLobby({ to: call.peer, type: "accept", id: call.id });
 }
 
-// Called straight from a tap: gets the speaker ready before the other person's sound arrives (iPad needs this).
+// Called straight from a tap: gets the speaker ready (iPad needs this).
 function prepareRemote() {
   call.remote = new MediaStream();
   const a = $("remoteAudio"); a.muted = false; a.volume = 1;
@@ -694,47 +954,52 @@ function prepareRemote() {
 async function startCallMedia() {
   const pc = new RTCPeerConnection({ iceServers: await getIce() });
   call.pc = pc;
-  addTracks(pc, call.stream, call.kind === "video");
-  pc.onicecandidate = ({ candidate }) => {
-    if (candidate && call) sendLobby({ to: call.peer, id: call.id, type: "signal", candidate });
-  };
+  pc.onicecandidate = ({ candidate }) => { if (candidate && call) sendLobby({ to: call.peer, id: call.id, type: "signal", candidate }); };
   pc.ontrack = ({ track }) => {
     call.remote.addTrack(track);
     $("remoteVideo").srcObject = call.remote;
     $("remoteAudio").srcObject = call.remote;
-    playCallRemote();
+    if (track.kind === "video") { track.onmute = updateCallView; track.onunmute = updateCallView; track.onended = updateCallView; }
+    updateCallView(); playCallRemote();
   };
   pc.onconnectionstatechange = () => {
     if (!call || call.pc !== pc) return;
     const st = pc.connectionState;
-    if (st === "connected") { startClock(); playCallRemote(); }
+    if (st === "connected") { startClock(); playCallRemote(); tellCam(); }
     if (st === "disconnected") setClock("Reconnecting…");
     if (st === "failed") endCall("Couldn't connect. Your Wi-Fi may be blocking calls.");
   };
-
-  const video = call.kind === "video";
-  $("callAvatar").textContent = call.peer[0];
+  setAv("callAvatar", call.peer);
   $("callWho").textContent = call.peer;
-  $("voiceView").classList.toggle("hidden", video);
-  $("remoteVideo").classList.toggle("hidden", !video);
-  $("localVideo").classList.toggle("hidden", !video || !call.stream.getVideoTracks().length);
-  $("camBtn").classList.toggle("hidden", !video);
-  $("flipBtn").classList.toggle("hidden", !video);
-  $("callTop").classList.toggle("hidden", !video);
   $("localVideo").srcObject = call.stream;
   $("localVideo").classList.add("mirror");
-  resetToggleButtons();
+  $("remoteVideo").classList.remove("contain");
+  resetToggleButtons(); renderPanel();
   setClock("Connecting…");
   show("call");
+  updateCallView();
   startMeters();
+}
+
+// Show their video if it's coming in, otherwise their picture
+function updateCallView() {
+  if (!call) return;
+  const vt = call.remote?.getVideoTracks()[0];
+  const theirVideo = !!vt && vt.readyState === "live" && !vt.muted && (call.remoteScreen || (call.remoteCam ?? call.kind === "video"));
+  $("voiceView").classList.toggle("hidden", theirVideo);
+  $("remoteVideo").classList.toggle("hidden", !theirVideo);
+  $("callTop").classList.toggle("hidden", !theirVideo);
+  const mine = call.screen || call.stream?.getVideoTracks()[0];
+  $("localVideo").classList.toggle("hidden", !mine || (!call.screen && !mine.enabled));
+  const hasCam = !!call.stream?.getVideoTracks().length;
+  document.querySelectorAll('#call [data-act="cam"], #call [data-act="flip"]').forEach(b => b.classList.toggle("hidden", !hasCam));
+  if (!hasTouch) document.querySelectorAll('[data-act="flip"]').forEach(b => b.classList.add("hidden"));
 }
 
 function playCallRemote() {
   $("remoteVideo").play().catch(() => {});
-  $("remoteAudio").play().then(() => $("tapSound").classList.add("hidden"))
-                   .catch(() => $("tapSound").classList.remove("hidden"));
+  $("remoteAudio").play().then(() => $("tapSound").classList.add("hidden")).catch(() => $("tapSound").classList.remove("hidden"));
 }
-
 function startClock() {
   if (call.started) return;
   call.started = Date.now();
@@ -745,15 +1010,12 @@ function startClock() {
   };
   tick(); clockTimer = setInterval(tick, 1000);
 }
-function setClock(t) {
-  $("voiceTimer").textContent = t;
-  if (call) $("callTop").textContent = `${call.peer} · ${t}`;
-}
+function setClock(t) { $("voiceTimer").textContent = t; if (call) $("callTop").textContent = `${call.peer} · ${t}`; }
 
 function endCall(message, ms) {
   stopRing(); clearTimeout(noAnswerTimer); clearInterval(clockTimer); clearInterval(meterTimer);
   $("meMeter").style.width = "0"; $("themMeter").style.width = "0";
-  if (call) { logCall(call); call.pc?.close(); call.stream?.getTracks().forEach(t => t.stop()); }
+  if (call) { logCall(call); call.pc?.close(); call.screen?.stop(); call.stream?.getTracks().forEach(t => t.stop()); }
   call = null;
   $("remoteAudio").srcObject = null; $("remoteVideo").srcObject = null; $("localVideo").srcObject = null;
   $("tapSound").classList.add("hidden");
@@ -765,7 +1027,7 @@ function hangUp() {
   endCall(call?.pc ? "Call ended" : "");
 }
 
-// Sound bars in a 1-to-1 call
+// Sound bars
 let meterTimer, meAnalyser;
 function analyserFor(stream) {
   if (!actx || !stream.getAudioTracks().length) return null;
@@ -803,7 +1065,7 @@ function startMeters() {
 }
 
 // ======================================================================
-// Meetings (up to 12 people, everyone connects to everyone)
+// Meetings (up to 12 people)
 // ======================================================================
 function newCode() {
   const L = "abcdefghjkmnpqrstuvwxyz", r = (n) => Array.from({ length: n }, () => L[Math.floor(Math.random() * L.length)]).join("");
@@ -821,16 +1083,18 @@ $("joinMeetForm").onsubmit = (e) => {
 async function joinMeeting(code) {
   if (call || meet) return;
   unlockAudio(); stopTest();
-  meet = { code, peers: new Map(), me: null };
+  meet = { code, peers: new Map(), me: null, chat: [], unreadChat: 0, hand: false };
   logMeeting(code);
   $("meetCode").textContent = code;
   $("grid").innerHTML = "";
-  resetToggleButtons();
+  resetToggleButtons(); renderPanel();
   show("meeting");
   try { meet.stream = await getMedia("video", true); }
   catch { return leaveMeeting(MIC_HELP); }
   if (!meet) return;
-  addTile("me", me + " (you)", meet.stream, true);
+  addTile("me", me, meet.stream, true);
+  if (!hasTouch) document.querySelectorAll('[data-act="flip"]').forEach(b => b.classList.add("hidden"));
+  if (!meet.stream.getVideoTracks().length) document.querySelectorAll('#meeting [data-act="cam"], #meeting [data-act="flip"]').forEach(b => b.classList.add("hidden"));
   await getIce();
 
   const ws = new WebSocket(wsUrl("/ws/meet/" + code));
@@ -843,7 +1107,6 @@ async function joinMeeting(code) {
   };
   updateCount();
 }
-
 function sendMeet(obj) { if (meet?.ws?.readyState === 1) meet.ws.send(JSON.stringify(obj)); }
 
 async function onMeet(msg) {
@@ -855,18 +1118,40 @@ async function onMeet(msg) {
     for (const p of msg.peers) await addPeer(p.id, p.name, true);   // I'm new: I call everyone
     return;
   }
-  if (msg.type === "joined") { await addPeer(msg.id, msg.name, false); joinSound(); toast(`${msg.name} joined`); return; }
+  if (msg.type === "joined") {
+    await addPeer(msg.id, msg.name, false); joinSound(); toast(`${msg.name} joined`);
+    if (meet.hand) sendMeet({ to: msg.id, type: "hand", up: true });
+    if (meet.screen) sendMeet({ to: msg.id, type: "screen", on: true, cam: camIsOn() });
+    if (!camIsOn()) tellCam(msg.id);
+    return;
+  }
   if (msg.type === "left") {
     const p = meet.peers.get(msg.id);
     if (p) { toast(`${p.name} left`); leaveSound(); removePeer(msg.id); }
     return;
   }
+  const p = meet.peers.get(msg.from);
+  if (!p) return;
+  if (msg.type === "chat") return receiveChat(p.name, msg.text);
+  if (msg.type === "react") return showReaction(msg.emoji, p.name);
+  if (msg.type === "hand") {
+    p.tile.querySelector(".hand").classList.toggle("hidden", !msg.up);
+    if (msg.up) { toast(`✋ ${p.name} raised their hand`); joinSound(); }
+    return;
+  }
+  if (msg.type === "screen") {
+    p.screenOn = !!msg.on;
+    if (typeof msg.cam === "boolean") p.camOn = msg.cam;
+    p.tile.classList.toggle("screen", p.screenOn);
+    if (msg.on) toast(`🖥️ ${p.name} is sharing their screen. Tap it to make it big.`, 4000);
+    updTile(p); return;
+  }
+  if (msg.type === "cam") { p.camOn = !!msg.on; updTile(p); return; }
   if (msg.type === "signal") {
-    const p = meet.peers.get(msg.from);
-    if (!p) return;
     if (msg.description) {
       await p.pc.setRemoteDescription(msg.description);
       if (msg.description.type === "offer") {
+        await attachLocal(p.pc, meet);
         await p.pc.setLocalDescription(await p.pc.createAnswer());
         sendMeet({ to: msg.from, type: "signal", description: p.pc.localDescription });
       }
@@ -882,7 +1167,6 @@ async function addPeer(id, name, iStart) {
   const remote = new MediaStream();
   const peer = { id, name, pc, remote };
   meet.peers.set(id, peer);
-  addTracks(pc, meet.stream, true);
   peer.tile = addTile(id, name, remote, false);
 
   pc.onicecandidate = ({ candidate }) => { if (candidate) sendMeet({ to: id, type: "signal", candidate }); };
@@ -891,24 +1175,35 @@ async function addPeer(id, name, iStart) {
     const v = peer.tile.querySelector("video");
     v.srcObject = remote;
     if (track.kind === "video") {
-      const upd = () => peer.tile.classList.toggle("novideo", track.muted || track.readyState !== "live");
-      track.onmute = upd; track.onunmute = upd; track.onended = upd; upd();
+      peer.vt = track;
+      track.onmute = track.onunmute = track.onended = () => updTile(peer);
+      updTile(peer);
     }
     playTile(v);
   };
   pc.onconnectionstatechange = () => {
-    const st = pc.connectionState;
-    const label = peer.tile.querySelector(".tname");
-    if (st === "connected") { label.textContent = name; tuneQuality(); }
-    if (st === "connecting") label.textContent = name + " · connecting…";
-    if (st === "failed") label.textContent = name + " · can't connect";
+    peer.state = pc.connectionState;
+    if (peer.state === "connected") tuneQuality();
+    updTile(peer);
   };
-  updateCount(); tuneQuality();
-
+  updateCount();
   if (iStart) {
+    await attachLocal(pc, meet);
+    tuneQuality();
     await pc.setLocalDescription(await pc.createOffer());
     sendMeet({ to: id, type: "signal", description: pc.localDescription });
   }
+}
+
+// Show a person's video, or their picture if their camera is off
+function updTile(p) {
+  const vt = p.vt;
+  const live = !!vt && vt.readyState === "live" && !vt.muted && (p.screenOn || p.camOn !== false);
+  p.tile.classList.toggle("novideo", !live);
+  const label = p.tile.querySelector(".tname");
+  label.textContent = p.screenOn ? `🖥️ ${p.name}'s screen`
+    : p.state === "failed" ? `${p.name} · can't connect`
+    : p.state === "connected" ? p.name : `${p.name} · connecting…`;
 }
 
 function removePeer(id) {
@@ -919,68 +1214,55 @@ function removePeer(id) {
 }
 
 function addTile(id, name, stream, mine) {
-  const t = document.createElement("div");
-  t.className = "tile novideo"; t.dataset.id = id;
-  const v = document.createElement("video");
+  const t = el("div", "tile novideo"); t.dataset.id = id;
+  const v = el("video");
   v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", "");
   if (mine) { v.muted = true; v.classList.add("mirror"); }
   v.srcObject = stream;
-  const av = document.createElement("div"); av.className = "tav";
-  const circle = document.createElement("div"); circle.textContent = name[0]; av.append(circle);
-  const label = document.createElement("div"); label.className = "tname"; label.textContent = mine ? name : name + " · connecting…";
-  t.append(v, av, label);
+  const av = el("div", "tav"); av.append(avatar(name));
+  const label = el("div", "tname", mine ? name + " (you)" : name + " · connecting…");
+  const hand = el("div", "hand hidden", "✋");
+  t.append(v, av, hand, label);
+  t.onclick = () => t.classList.toggle("focus");
   $("grid").append(t);
-  if (mine) {
-    t.classList.toggle("novideo", !stream.getVideoTracks().length);
-    v.play().catch(() => {});
-  } else {
-    playTile(v);
-  }
+  if (mine) { t.classList.toggle("novideo", !stream.getVideoTracks().length); v.play().catch(() => {}); }
+  else playTile(v);
   layoutGrid();
   return t;
 }
-
-function playTile(v) {
-  v.play().then(() => {}).catch(() => $("tapSound").classList.remove("hidden"));
-}
+const myTile = () => document.querySelector('.tile[data-id="me"]');
+function playTile(v) { v.play().catch(() => $("tapSound").classList.remove("hidden")); }
 $("tapSound").onclick = () => {
-  unlockAudio();
-  $("tapSound").classList.add("hidden");
+  unlockAudio(); $("tapSound").classList.add("hidden");
   if (call) playCallRemote();
   if (meet) document.querySelectorAll("#grid video").forEach(v => playTile(v));
 };
 
 function layoutGrid() {
-  const n = $("grid").children.length;
-  const wide = innerWidth > innerHeight;
+  const n = $("grid").children.length, wide = innerWidth > innerHeight;
   const cols = n <= 1 ? 1 : n <= 2 ? (wide ? 2 : 1) : n <= 4 ? 2 : n <= 6 ? (wide ? 3 : 2) : n <= 9 ? 3 : (wide ? 4 : 3);
   const rows = Math.ceil(n / cols);
   $("grid").style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
   $("grid").style.gridAutoRows = `calc((100dvh - 170px - ${(rows - 1) * 8}px) / ${rows})`;
 }
 addEventListener("resize", () => { if (meet) layoutGrid(); });
+function updateCount() { if (meet) $("meetCount").textContent = `${meet.peers.size + 1} / 12 people`; }
 
-function updateCount() {
-  if (!meet) return;
-  const n = meet.peers.size + 1;
-  $("meetCount").textContent = `${n} / 12 people`;
-}
-
-// Fewer people = better quality. More people = lower quality so it doesn't lag.
+// Fewer people = better quality. Screen sharing always gets sharp quality.
 function tuneQuality() {
   if (!meet) return;
   const n = meet.peers.size;
-  const maxBitrate = n <= 1 ? 1_200_000 : n <= 3 ? 600_000 : n <= 6 ? 300_000 : 160_000;
-  const scale = n <= 3 ? 1 : n <= 6 ? 1.5 : 2;
+  let maxBitrate = n <= 1 ? 1_200_000 : n <= 3 ? 600_000 : n <= 6 ? 300_000 : 160_000;
+  let scale = n <= 3 ? 1 : n <= 6 ? 1.5 : 2;
+  if (meet.screen) { maxBitrate = Math.max(maxBitrate, n <= 4 ? 1_500_000 : 700_000); scale = 1; }
   for (const p of meet.peers.values()) {
-    for (const s of p.pc.getSenders()) {
-      if (s.track?.kind !== "video") continue;
-      const params = s.getParameters();
-      if (!params.encodings?.length) continue;
-      params.encodings[0].maxBitrate = maxBitrate;
-      params.encodings[0].scaleResolutionDownBy = scale;
-      s.setParameters(params).catch(() => {});
-    }
+    const s = videoSender(p.pc);
+    if (!s) continue;
+    const params = s.getParameters();
+    if (!params.encodings?.length) continue;
+    params.encodings[0].maxBitrate = maxBitrate;
+    params.encodings[0].scaleResolutionDownBy = scale;
+    s.setParameters(params).catch(() => {});
   }
 }
 
@@ -989,6 +1271,7 @@ function leaveMeeting(message) {
   const m = meet; meet = null;
   if (m.ws) { m.ws.onclose = null; try { m.ws.close(); } catch {} }
   for (const p of m.peers.values()) p.pc.close();
+  m.screen?.stop();
   m.stream?.getTracks().forEach(t => t.stop());
   $("grid").innerHTML = "";
   $("tapSound").classList.add("hidden");
@@ -999,32 +1282,167 @@ $("leaveBtn").onclick = () => leaveMeeting();
 $("inviteBtn").onclick = async () => {
   const link = `${location.origin}/#meet=${meet.code}`;
   const text = `Join my Call Web meeting! Code: ${meet.code}`;
-  if (navigator.share) { try { await navigator.share({ title: "Join my meeting", text, url: link }); return; } catch { return; } }
+  if (navigator.share) { try { await navigator.share({ title: "Join my meeting", text, url: link }); } catch {} return; }
   try { await navigator.clipboard.writeText(link); toast("Invite link copied! Code: " + meet.code, 4000); }
   catch { toast("Meeting code: " + meet.code, 6000); }
 };
 
 // ======================================================================
+// Screen sharing
+// ======================================================================
+const canShare = !!navigator.mediaDevices?.getDisplayMedia;
+const hasTouch = navigator.maxTouchPoints > 0;
+function camIsOn(c = ctx()) { const t = c?.stream?.getVideoTracks()[0]; return !!t && t.enabled && t.readyState === "live"; }
+function tellScreen(on) {
+  const cam = camIsOn();
+  if (call) sendLobby({ to: call.peer, id: call.id, type: "screen", on, cam });
+  if (meet) sendMeet({ type: "screen", on, cam });
+}
+function tellCam(to) {
+  const on = camIsOn();
+  if (call) sendLobby({ to: call.peer, id: call.id, type: "cam", on });
+  if (meet) sendMeet(to ? { to, type: "cam", on } : { type: "cam", on });
+}
+async function startScreen() {
+  const c = ctx(); if (!c) return;
+  if (!canShare) return toast("This device can't share its screen. Try on a PC or Mac.", 4000);
+  let s;
+  try { s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15 } }, audio: false }); }
+  catch { return; }
+  if (ctx() !== c) { s.getTracks().forEach(t => t.stop()); return; }
+  const track = s.getVideoTracks()[0];
+  track.contentHint = "detail";
+  c.screen = track;
+  track.onended = stopScreen;
+  for (const pc of activePCs()) await videoSender(pc)?.replaceTrack(track);
+  showMyVideo();
+  markButtons("screen", true); tellScreen(true); tuneQuality();
+  toast("🖥️ You're sharing your screen");
+}
+async function stopScreen() {
+  const c = ctx(); if (!c?.screen) return;
+  const t = c.screen; c.screen = null; t.onended = null; t.stop();
+  const cam = c.stream.getVideoTracks()[0] || null;
+  for (const pc of activePCs()) await videoSender(pc)?.replaceTrack(cam);
+  showMyVideo();
+  markButtons("screen", false); tellScreen(false); tuneQuality();
+}
+function showMyVideo() {
+  const c = ctx(); if (!c) return;
+  const v = call ? $("localVideo") : myTile()?.querySelector("video");
+  if (!v) return;
+  const cam = c.stream.getVideoTracks()[0];
+  v.srcObject = c.screen ? new MediaStream([c.screen]) : c.stream;
+  v.classList.toggle("mirror", !c.screen && cam?.getSettings().facingMode !== "environment");
+  if (meet) {
+    myTile().classList.toggle("novideo", !c.screen && (!cam || !cam.enabled));
+    myTile().classList.toggle("screen", !!c.screen);
+  }
+  if (call) updateCallView();
+}
+
+// ======================================================================
+// Reactions + raise hand
+// ======================================================================
+const REACTIONS = ["👍", "❤️", "😂", "🎉", "😮", "👏"];
+document.querySelectorAll("#reactPicker [data-emoji]").forEach(b => b.onclick = () => {
+  const emoji = b.dataset.emoji;
+  if (call) sendLobby({ to: call.peer, id: call.id, type: "react", emoji });
+  if (meet) sendMeet({ type: "react", emoji });
+  showReaction(emoji, "You");
+});
+function showReaction(emoji, who) {
+  if (!REACTIONS.includes(emoji)) return;
+  const f = el("div", "float"); f.textContent = emoji;
+  f.append(el("small", "", who));
+  f.style.left = (10 + Math.random() * 75) + "%";
+  $("floatLayer").append(f);
+  setTimeout(() => f.remove(), 3300);
+}
+$("handBtn").onclick = () => {
+  if (!meet) return;
+  meet.hand = !meet.hand;
+  $("handBtn").classList.toggle("on", meet.hand);
+  myTile()?.querySelector(".hand").classList.toggle("hidden", !meet.hand);
+  sendMeet({ type: "hand", up: meet.hand });
+  toast(meet.hand ? "✋ Hand raised" : "Hand lowered");
+};
+
+// ======================================================================
+// Chat during calls and meetings
+// ======================================================================
+function renderPanel() {
+  const c = ctx(); const box = $("panelMsgs"); box.innerHTML = "";
+  $("chatTitle").textContent = call ? `Chat with ${call.peer}` : "Meeting chat";
+  $("handBtn").classList.toggle("hidden", !meet);
+  $("handBtn").classList.toggle("on", !!meet?.hand);
+  if (!c || !c.chat.length) { box.append(el("p", "empty", "No messages yet")); }
+  else c.chat.forEach(m => box.append(bubble(m.who, m.text, m.at, m.mine, !!meet)));
+  box.scrollTop = box.scrollHeight;
+  updateChatBadge();
+}
+function bubble(who, text, at, mine, showName) {
+  const b = el("div", "msg" + (mine ? " mine" : ""));
+  if (showName && !mine) b.append(el("div", "who", who));
+  b.append(document.createTextNode(text));
+  b.append(el("div", "time", new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })));
+  return b;
+}
+function receiveChat(who, text) {
+  const c = ctx(); if (!c || !text) return;
+  c.chat.push({ who, text: String(text).slice(0, 500), at: Date.now(), mine: false });
+  if ($("chatPanel").classList.contains("hidden")) { c.unreadChat++; msgSound(); toast(`💬 ${who}: ${String(text).slice(0, 60)}`); }
+  renderPanel();
+}
+$("panelForm").onsubmit = (e) => {
+  e.preventDefault();
+  const c = ctx(); const text = $("panelInput").value.trim();
+  if (!c || !text) return;
+  if (call) sendLobby({ to: call.peer, id: call.id, type: "chat", text });
+  if (meet) sendMeet({ type: "chat", text });
+  c.chat.push({ who: me, text, at: Date.now(), mine: true });
+  $("panelInput").value = ""; renderPanel();
+};
+$("chatClose").onclick = () => $("chatPanel").classList.add("hidden");
+function updateChatBadge() {
+  const n = ctx()?.unreadChat || 0;
+  document.querySelectorAll('[data-act="chat"] .badge').forEach(b => { b.textContent = n; b.classList.toggle("hidden", !n); });
+}
+
+// ======================================================================
 // Buttons that work in both calls and meetings
 // ======================================================================
-const activeStream = () => call?.stream || meet?.stream;
-const activePCs = () => call?.pc ? [call.pc] : meet ? [...meet.peers.values()].map(p => p.pc) : [];
-function resetToggleButtons() { document.querySelectorAll("[data-act]").forEach(b => b.classList.remove("off")); }
-function markButtons(act, off) { document.querySelectorAll(`[data-act="${act}"]`).forEach(b => b.classList.toggle("off", off)); }
-
+function resetToggleButtons() {
+  document.querySelectorAll("[data-act]").forEach(b => b.classList.remove("off", "on", "hidden"));
+  if (!canShare) document.querySelectorAll('[data-act="screen"]').forEach(b => b.classList.add("hidden"));
+}
+function markButtons(act, state) {
+  document.querySelectorAll(`[data-act="${act}"]`).forEach(b => {
+    if (act === "mic" || act === "cam") b.classList.toggle("off", state); else b.classList.toggle("on", state);
+  });
+}
 document.querySelectorAll("[data-act]").forEach(btn => btn.onclick = async () => {
-  const stream = activeStream(); if (!stream) return;
+  const c = ctx(); if (!c) return;
   const act = btn.dataset.act;
+  if (act === "react") { $("chatPanel").classList.add("hidden"); $("reactPicker").classList.toggle("hidden"); return; }
+  if (act === "chat") {
+    $("reactPicker").classList.add("hidden");
+    const opening = $("chatPanel").classList.contains("hidden");
+    $("chatPanel").classList.toggle("hidden");
+    if (opening) { c.unreadChat = 0; renderPanel(); setTimeout(() => $("panelInput").focus(), 50); }
+    return;
+  }
+  if (act === "screen") return c.screen ? stopScreen() : startScreen();
+  const stream = c.stream; if (!stream) return;
   if (act === "mic") {
     const t = stream.getAudioTracks()[0]; if (!t) return toast("No microphone");
     t.enabled = !t.enabled; markButtons("mic", !t.enabled);
-    if (meet) document.querySelector('.tile[data-id="me"] .tname').textContent = me + " (you)" + (t.enabled ? "" : " 🔇");
+    if (meet) myTile().querySelector(".tname").textContent = me + " (you)" + (t.enabled ? "" : " 🔇");
     toast(t.enabled ? "Mic on" : "Muted");
   }
   if (act === "cam") {
     const t = stream.getVideoTracks()[0]; if (!t) return toast("No camera");
-    t.enabled = !t.enabled; markButtons("cam", !t.enabled);
-    if (meet) document.querySelector('.tile[data-id="me"]').classList.toggle("novideo", !t.enabled);
+    t.enabled = !t.enabled; markButtons("cam", !t.enabled); showMyVideo(); tellCam();
   }
   if (act === "flip") {
     const old = stream.getVideoTracks()[0]; if (!old) return toast("No camera");
@@ -1034,23 +1452,213 @@ document.querySelectorAll("[data-act]").forEach(btn => btn.onclick = async () =>
       const fresh = (await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: meet ? 640 : 1280 } } })).getVideoTracks()[0];
       fresh.enabled = old.enabled;
       stream.removeTrack(old); stream.addTrack(fresh);
-      for (const pc of activePCs()) {
-        const s = pc.getSenders().find(s => s.track?.kind === "video" || s.track === old);
-        await s?.replaceTrack(fresh);
-      }
-      const mine = call ? $("localVideo") : document.querySelector('.tile[data-id="me"] video');
-      mine.srcObject = stream; mine.classList.toggle("mirror", facing === "user");
-      if (meet) tuneQuality();
+      if (!c.screen) for (const pc of activePCs()) await videoSender(pc)?.replaceTrack(fresh);
+      showMyVideo(); tuneQuality();
     } catch { toast("Couldn't switch camera"); }
   }
 });
-
 $("voiceBtn").onclick = () => placeCall("audio");
 $("videoBtn").onclick = () => placeCall("video");
+$("msgBtn").onclick = () => {
+  const to = clean($("toInput").value);
+  if (!NAME_RE.test(to)) return toast("Type your friend's username first");
+  if (to === me) return toast("That's you! 😄");
+  openDm(to);
+};
 $("cancelBtn").onclick = hangUp;
 $("hangBtn").onclick = hangUp;
 $("declineBtn").onclick = hangUp;
 $("answerBtn").onclick = answer;
+
+// ======================================================================
+// Private messages
+// ======================================================================
+let dmWith = null;
+function openDm(name) {
+  if (call || meet) return;
+  dmWith = name;
+  setAv("dmAvatar", name);
+  $("dmName").textContent = name;
+  $("dmStatus").textContent = onlineSet.has(name) ? "Online" : "Offline";
+  $("dmList").innerHTML = ""; $("dmList").append(el("p", "empty", "Loading…"));
+  show("dm");
+  sendLobby({ type: "dmhistory", with: name });
+  if (unread[name]) { delete unread[name]; sendLobby({ type: "dmread", with: name }); updateMsgBadges(); }
+  setTimeout(() => $("dmInput").focus(), 50);
+}
+function addDmBubble(m) {
+  const box = $("dmList");
+  box.querySelector(".empty")?.remove();
+  box.append(bubble(m.from, m.text, m.at, m.from === me, false));
+  box.scrollTop = box.scrollHeight;
+}
+$("dmForm").onsubmit = (e) => {
+  e.preventDefault();
+  const text = $("dmInput").value.trim();
+  if (!text || !dmWith) return;
+  if (!online) return toast("Not connected yet, try again in a sec");
+  sendLobby({ type: "dm", to: dmWith, text });
+  $("dmInput").value = "";
+};
+$("dmBack").onclick = () => { dmWith = null; goHome(); };
+$("dmVoice").onclick = () => placeCall("audio", dmWith);
+$("dmVideo").onclick = () => placeCall("video", dmWith);
+function updateMsgBadges() {
+  const total = Object.values(unread).reduce((a, b) => a + b, 0);
+  document.title = total ? `(${total}) Call Web` : "Call Web";
+  $("msgCount").textContent = total ? `${total} unread` : "";
+}
+
+// ======================================================================
+// Home page: messages, call history, friends, recent meetings
+// ======================================================================
+function timeAgo(t) {
+  const s = Math.floor((Date.now() - t) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + " min ago";
+  if (s < 86400) return Math.floor(s / 3600) + " h ago";
+  const d = Math.floor(s / 86400);
+  return d === 1 ? "yesterday" : d + " days ago";
+}
+function fmtDur(ms) { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+const histKey = () => "history:" + me, friendKey = () => "friends:" + me, meetKey = () => "meets:" + me;
+
+function logCall(c) {
+  if (!c?.peer) return;
+  const dir = c.outgoing ? "out" : (c.started ? "in" : "missed");
+  const h = store.get(histKey(), []);
+  h.unshift({ peer: c.peer, kind: c.kind, dir, at: Date.now(), dur: c.started ? Date.now() - c.started : 0 });
+  store.set(histKey(), h.slice(0, 30));
+}
+function logMeeting(code) {
+  const m = store.get(meetKey(), []).filter(x => x.code !== code);
+  m.unshift({ code, at: Date.now() }); store.set(meetKey(), m.slice(0, 5));
+}
+
+let onlineSet = new Set();
+function personAvatar(name) {
+  const av = avatar(name);
+  const d = el("span", "dot" + (onlineSet.has(name) ? " on" : "")); d.dataset.who = name; av.append(d);
+  return av;
+}
+function updateDots() { document.querySelectorAll(".dot[data-who]").forEach(d => d.classList.toggle("on", onlineSet.has(d.dataset.who))); }
+function rowButtons(name, withMsg) {
+  const out = [];
+  if (withMsg) {
+    const m = el("button", "icon mini", "💬"); m.title = "Message"; m.style.background = "#d97706";
+    if (unread[name]) { const b = el("span", "badge", unread[name]); m.append(b); }
+    m.onclick = () => openDm(name); out.push(m);
+  }
+  const v = el("button", "icon mini voice", "📞"); v.title = "Voice call"; v.onclick = () => placeCall("audio", name);
+  const c = el("button", "icon mini video", "🎥"); c.title = "Video call"; c.onclick = () => placeCall("video", name);
+  out.push(v, c);
+  return out;
+}
+
+function renderConvos() {
+  const box = $("convos"); box.innerHTML = "";
+  const list = Object.entries(convos).sort((a, b) => b[1].at - a[1].at).slice(0, 8);
+  if (!list.length) { box.append(el("p", "empty", "No messages yet. Tap 💬 next to a friend to send one.")); return; }
+  for (const [name, c] of list) {
+    const row = el("div", "person"); row.style.cursor = "pointer";
+    const n = el("div", "n"); n.append(el("b", "", name));
+    const preview = el("span", "", (c.from === me ? "You: " : "") + c.last + " · " + timeAgo(c.at));
+    if (unread[name]) { preview.style.color = "var(--text)"; preview.style.fontWeight = "600"; }
+    n.append(preview);
+    row.append(personAvatar(name), n);
+    if (unread[name]) row.append(el("span", "ubadge", unread[name]));
+    row.onclick = () => openDm(name);
+    box.append(row);
+  }
+}
+
+function renderHistory() {
+  const h = store.get(histKey(), []), box = $("history"); box.innerHTML = "";
+  if (!h.length) { box.append(el("p", "empty", "No calls yet. Type a username above to make your first call!")); return; }
+  const friends = store.get(friendKey(), []);
+  for (const c of h.slice(0, 10)) {
+    const row = el("div", "person");
+    const n = el("div", "n"); n.append(el("b", "", c.peer));
+    const what = (c.kind === "video" ? "🎥 " : "📞 ") +
+      (c.dir === "out" ? "↗ Outgoing" : c.dir === "in" ? "↙ Incoming" : "Missed") +
+      (c.dur ? " · " + fmtDur(c.dur) : "") + " · " + timeAgo(c.at);
+    n.append(el("span", c.dir === "missed" ? "missed" : "", what));
+    row.append(personAvatar(c.peer), n);
+    if (!friends.includes(c.peer)) {
+      const star = el("button", "icon ghosty", "☆"); star.title = "Add friend";
+      star.onclick = () => addFriend(c.peer); row.append(star);
+    }
+    row.append(...rowButtons(c.peer, false));
+    box.append(row);
+  }
+}
+
+function addFriend(name) {
+  name = clean(name);
+  if (!NAME_RE.test(name)) return toast("Usernames are 3–20 letters, numbers or _");
+  if (name === me) return toast("That's you! 😄");
+  const f = store.get(friendKey(), []);
+  if (f.includes(name)) return toast(`${name} is already a friend`);
+  f.push(name); store.set(friendKey(), f);
+  toast(`⭐ Added ${name}`); renderHome(); checkPresence();
+}
+$("addFriendForm").onsubmit = (e) => { e.preventDefault(); addFriend($("friendInput").value); $("friendInput").value = ""; };
+
+function renderFriends() {
+  const f = store.get(friendKey(), []), box = $("friends"); box.innerHTML = "";
+  $("friendCount").textContent = f.length ? `${f.filter(n => onlineSet.has(n)).length} online` : "";
+  if (!f.length) { box.append(el("p", "empty", "Add friends to see when they're online.")); return; }
+  const sorted = [...f].sort((a, b) => (onlineSet.has(b) - onlineSet.has(a)) || a.localeCompare(b));
+  for (const name of sorted) {
+    const row = el("div", "person");
+    const n = el("div", "n"); n.append(el("b", "", name), el("span", "", onlineSet.has(name) ? "Online" : "Offline"));
+    const rm = el("button", "icon ghosty", "✕"); rm.title = "Remove friend";
+    rm.onclick = () => { store.set(friendKey(), store.get(friendKey(), []).filter(x => x !== name)); renderHome(); };
+    row.append(personAvatar(name), n, ...rowButtons(name, true), rm);
+    box.append(row);
+  }
+}
+
+function renderMeets() {
+  const m = store.get(meetKey(), []), box = $("recentMeets"); box.innerHTML = "";
+  if (!m.length) { box.append(el("p", "empty", "Meetings you join will show up here.")); return; }
+  for (const x of m) {
+    const row = el("div", "person");
+    const av = el("div", "avatar", "👥"); av.style.background = "var(--purple)";
+    const n = el("div", "n"); n.append(el("b", "", x.code), el("span", "", timeAgo(x.at)));
+    const j = el("button", "small", "Rejoin"); j.onclick = () => joinMeeting(x.code);
+    row.append(av, n, j); box.append(row);
+  }
+}
+$("clearHistory").onclick = () => { store.set(histKey(), []); renderHistory(); };
+
+function renderHome() {
+  const hr = new Date().getHours();
+  const hi = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+  $("greeting").textContent = `${hi}, ${me} 👋`;
+  $("myName").textContent = me; setAv("meAvatar", me);
+  renderConvos(); renderHistory(); renderFriends(); renderMeets(); updateMsgBadges();
+}
+
+let presenceTimer;
+function checkPresence() {
+  if (!me) return;
+  const names = [...new Set([...store.get(friendKey(), []), ...store.get(histKey(), []).map(c => c.peer), ...Object.keys(convos)])].slice(0, 50);
+  if (names.length) sendLobby({ type: "presence", names });
+}
+function startPresence() { clearInterval(presenceTimer); checkPresence(); presenceTimer = setInterval(checkPresence, 15000); }
+
+let profilesFetchedAt = Date.now();
+function goHome() {
+  if (!me) return show("landing");
+  // Re-check friends' pictures every couple of minutes in case they changed them
+  if (Date.now() - profilesFetchedAt > 120000) {
+    profilesFetchedAt = Date.now();
+    const mine = profiles.get(me); profiles.clear(); if (mine !== undefined) profiles.set(me, mine);
+  }
+  renderHome(); listMics(); show("home");
+  if (online) checkPresence();
+}
 
 // ======================================================================
 // Mic chooser + test
@@ -1062,8 +1670,7 @@ async function listMics() {
     sel.innerHTML = '<option value="">Default mic</option>';
     mics.forEach((m, i) => {
       if (!m.deviceId || m.deviceId === "default") return;
-      const o = document.createElement("option");
-      o.value = m.deviceId; o.textContent = m.label || `Mic ${i + 1}`;
+      const o = el("option", "", m.label || `Mic ${i + 1}`); o.value = m.deviceId;
       if (m.deviceId === chosen) o.selected = true;
       sel.append(o);
     });
@@ -1089,130 +1696,6 @@ $("testBtn").onclick = async () => {
   toast("Talk now – the bar should move");
 };
 navigator.mediaDevices?.addEventListener?.("devicechange", listMics);
-
-// ======================================================================
-// Home page: call history, friends, recent meetings
-// ======================================================================
-function timeAgo(t) {
-  const s = Math.floor((Date.now() - t) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return Math.floor(s / 60) + " min ago";
-  if (s < 86400) return Math.floor(s / 3600) + " h ago";
-  const d = Math.floor(s / 86400);
-  return d === 1 ? "yesterday" : d + " days ago";
-}
-function fmtDur(ms) { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
-const histKey = () => "history:" + me, friendKey = () => "friends:" + me, meetKey = () => "meets:" + me;
-
-function logCall(c) {
-  if (!c?.peer) return;
-  let dir = c.outgoing ? "out" : (c.started ? "in" : "missed");
-  const entry = { peer: c.peer, kind: c.kind, dir, at: Date.now(), dur: c.started ? Date.now() - c.started : 0 };
-  const h = store.get(histKey(), []); h.unshift(entry); store.set(histKey(), h.slice(0, 30));
-}
-function logMeeting(code) {
-  const m = store.get(meetKey(), []).filter(x => x.code !== code);
-  m.unshift({ code, at: Date.now() }); store.set(meetKey(), m.slice(0, 5));
-}
-
-let onlineSet = new Set();
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function personAvatar(name) {
-  const av = el("div", "avatar", name[0]);
-  const d = el("span", "dot" + (onlineSet.has(name) ? " on" : "")); d.dataset.who = name; av.append(d);
-  return av;
-}
-function callButtons(name) {
-  const v = el("button", "icon mini voice", "📞"); v.title = "Voice call";
-  const c = el("button", "icon mini video", "🎥"); c.title = "Video call";
-  v.onclick = () => { $("toInput").value = name; placeCall("audio"); };
-  c.onclick = () => { $("toInput").value = name; placeCall("video"); };
-  return [v, c];
-}
-
-function renderHistory() {
-  const h = store.get(histKey(), []), box = $("history"); box.innerHTML = "";
-  if (!h.length) { box.append(el("p", "empty", "No calls yet. Type a username above to make your first call!")); return; }
-  const friends = store.get(friendKey(), []);
-  for (const c of h.slice(0, 12)) {
-    const row = el("div", "person");
-    const n = el("div", "n"); n.append(el("b", "", c.peer));
-    const what = (c.kind === "video" ? "🎥 " : "📞 ") +
-      (c.dir === "out" ? "↗ Outgoing" : c.dir === "in" ? "↙ Incoming" : "Missed") +
-      (c.dur ? " · " + fmtDur(c.dur) : "") + " · " + timeAgo(c.at);
-    n.append(el("span", c.dir === "missed" ? "missed" : "", what));
-    row.append(personAvatar(c.peer), n);
-    if (!friends.includes(c.peer)) {
-      const star = el("button", "icon ghosty", "☆"); star.title = "Add friend";
-      star.onclick = () => addFriend(c.peer); row.append(star);
-    }
-    row.append(...callButtons(c.peer));
-    box.append(row);
-  }
-}
-
-function addFriend(name) {
-  name = clean(name);
-  if (!NAME_RE.test(name)) return toast("Usernames are 3–20 letters, numbers or _");
-  if (name === me) return toast("That's you! 😄");
-  const f = store.get(friendKey(), []);
-  if (f.includes(name)) return toast(`${name} is already a friend`);
-  f.push(name); f.sort(); store.set(friendKey(), f);
-  toast(`⭐ Added ${name}`); renderHome(); checkPresence();
-}
-$("addFriendForm").onsubmit = (e) => { e.preventDefault(); addFriend($("friendInput").value); $("friendInput").value = ""; };
-
-function renderFriends() {
-  const f = store.get(friendKey(), []), box = $("friends"); box.innerHTML = "";
-  const on = f.filter(n => onlineSet.has(n)).length;
-  $("friendCount").textContent = f.length ? `${on} online` : "";
-  if (!f.length) { box.append(el("p", "empty", "Add friends to see when they're online.")); return; }
-  const sorted = [...f].sort((a, b) => (onlineSet.has(b) - onlineSet.has(a)) || a.localeCompare(b));
-  for (const name of sorted) {
-    const row = el("div", "person");
-    const n = el("div", "n"); n.append(el("b", "", name), el("span", "", onlineSet.has(name) ? "Online" : "Offline"));
-    const rm = el("button", "icon ghosty", "✕"); rm.title = "Remove friend";
-    rm.onclick = () => { store.set(friendKey(), store.get(friendKey(), []).filter(x => x !== name)); renderHome(); };
-    row.append(personAvatar(name), n, ...callButtons(name), rm);
-    box.append(row);
-  }
-}
-
-function renderMeets() {
-  const m = store.get(meetKey(), []), box = $("recentMeets"); box.innerHTML = "";
-  if (!m.length) { box.append(el("p", "empty", "Meetings you join will show up here.")); return; }
-  for (const x of m) {
-    const row = el("div", "person");
-    const av = el("div", "avatar", "👥"); av.style.background = "var(--purple)";
-    const n = el("div", "n"); n.append(el("b", "", x.code), el("span", "", timeAgo(x.at)));
-    const j = el("button", "small", "Rejoin"); j.onclick = () => joinMeeting(x.code);
-    row.append(av, n, j); box.append(row);
-  }
-}
-$("clearHistory").onclick = () => { store.set(histKey(), []); renderHistory(); };
-
-function renderHome() {
-  const hr = new Date().getHours();
-  const hi = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
-  $("greeting").textContent = `${hi}, ${me} 👋`;
-  $("myName").textContent = me; $("meAvatar").textContent = me[0];
-  renderHistory(); renderFriends(); renderMeets();
-}
-
-// Ask the server which friends are online
-let presenceTimer;
-function checkPresence() {
-  if (!me) return;
-  const names = [...new Set([...store.get(friendKey(), []), ...store.get(histKey(), []).map(c => c.peer)])].slice(0, 50);
-  if (names.length) sendLobby({ type: "presence", names });
-}
-function startPresence() { clearInterval(presenceTimer); checkPresence(); presenceTimer = setInterval(checkPresence, 15000); }
-
-function goHome() {
-  if (!me) return show("landing");
-  renderHome(); listMics(); show("home");
-  if (online) checkPresence();
-}
 
 let toastTimer;
 function toast(text, ms = 3000) {

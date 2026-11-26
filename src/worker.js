@@ -49,6 +49,21 @@ export default {
       return json({ username: user });
     }
 
+    if (path === "/api/profile" && request.method === "POST") {
+      const user = await currentUser(request, lobby);
+      if (!user) return json({ error: "Log in first" }, 401);
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Bad request" }, 400); }
+      const result = await lobby.setProfile(user, body);
+      return result.error ? json(result, 400) : json(result);
+    }
+
+    if (path === "/api/profiles") {
+      if (!(await currentUser(request, lobby))) return json({ error: "Log in first" }, 401);
+      const names = (url.searchParams.get("names") || "").toLowerCase().split(",").filter(n => NAME_RE.test(n)).slice(0, 60);
+      return json(await lobby.getProfiles(names));
+    }
+
     if (path === "/api/ice") {
       if (!(await currentUser(request, lobby))) return json({ error: "Log in first" }, 401);
       return json({ iceServers: await getIceServers(env) });
@@ -191,6 +206,29 @@ export class Lobby extends DurableObject {
     return s.username;
   }
 
+  // ----- Profiles (colour, emoji, photo) -----
+  async setProfile(name, p) {
+    const color = String(p.color || "");
+    const emoji = String(p.emoji || "");
+    const photo = String(p.photo || "");
+    if (color && !/^#[0-9a-f]{6}$/i.test(color)) return { error: "Bad colour" };
+    if (emoji.length > 16) return { error: "Bad emoji" };
+    if (photo && (!photo.startsWith("data:image/jpeg;base64,") || photo.length > 150_000)) {
+      return { error: "That photo is too big" };
+    }
+    const profile = { color, emoji, photo };
+    await this.ctx.storage.put("profile:" + name, profile);
+    return profile;
+  }
+
+  async getProfiles(names) {
+    if (!names.length) return {};
+    const found = await this.ctx.storage.get(names.map(n => "profile:" + n));
+    const out = {};
+    for (const [key, value] of found) out[key.slice(8)] = value;
+    return out;
+  }
+
   // WebSocket for being online and getting calls
   async fetch(request) {
     const name = request.headers.get("X-User");
@@ -204,7 +242,9 @@ export class Lobby extends DurableObject {
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server, [name]);
     server.serializeAttachment({ name });
-    server.send(JSON.stringify({ type: "hello", name }));
+    const unread = (await this.ctx.storage.get("unread:" + name)) || {};
+    const convos = (await this.ctx.storage.get("convos:" + name)) || {};
+    server.send(JSON.stringify({ type: "hello", name, unread, convos }));
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -222,8 +262,50 @@ export class Lobby extends DurableObject {
       return;
     }
 
-    const to = String(msg.to || "").toLowerCase();
+    const to = String(msg.to || msg.with || "").toLowerCase();
     if (!from || !NAME_RE.test(to) || to === from) return;
+    const store = this.ctx.storage;
+    const dmKey = "dm:" + [from, to].sort().join("|");
+
+    // ----- Private messages (saved, so friends get them later) -----
+    if (msg.type === "dm") {
+      const text = String(msg.text || "").trim().slice(0, 1000);
+      if (!text) return;
+      if (!(await store.get("user:" + to))) {
+        ws.send(JSON.stringify({ type: "dmerror", to, reason: "nouser" }));
+        return;
+      }
+      const at = Date.now();
+      const msgs = (await store.get(dmKey)) || [];
+      msgs.push({ from, text, at });
+      if (msgs.length > 200) msgs.splice(0, msgs.length - 200);
+      await store.put(dmKey, msgs);
+      for (const [a, b] of [[from, to], [to, from]]) {
+        const c = (await store.get("convos:" + a)) || {};
+        c[b] = { last: text.slice(0, 80), at, from };
+        await store.put("convos:" + a, c);
+      }
+      const unread = (await store.get("unread:" + to)) || {};
+      unread[from] = (unread[from] || 0) + 1;
+      await store.put("unread:" + to, unread);
+      const out = JSON.stringify({ type: "dm", from, text, at });
+      for (const t of this.ctx.getWebSockets(to)) t.send(out);
+      ws.send(JSON.stringify({ type: "dmsent", to, text, at }));
+      return;
+    }
+    if (msg.type === "dmhistory") {
+      if (!(await store.get("user:" + to))) {
+        ws.send(JSON.stringify({ type: "dmerror", to, reason: "nouser" }));
+        return;
+      }
+      ws.send(JSON.stringify({ type: "dmhistory", with: to, msgs: (await store.get(dmKey)) || [] }));
+      return;
+    }
+    if (msg.type === "dmread") {
+      const unread = (await store.get("unread:" + from)) || {};
+      if (unread[to]) { delete unread[to]; await store.put("unread:" + from, unread); }
+      return;
+    }
 
     const targets = this.ctx.getWebSockets(to);
     if (!targets.length) {
@@ -280,8 +362,17 @@ export class Meeting extends DurableObject {
     if (!me) return;
     msg.from = me.id;
 
-    if (msg.type === "chat") {
-      // future use: messages to everyone
+    // Messages for everyone in the meeting
+    if (!msg.to) {
+      if (!["chat", "react", "hand", "screen", "cam"].includes(msg.type)) return;
+      msg.name = me.name;
+      if (msg.type === "chat") {
+        msg.text = String(msg.text || "").trim().slice(0, 500);
+        if (!msg.text) return;
+      }
+      if (msg.type === "react") msg.emoji = String(msg.emoji || "").slice(0, 8);
+      const out = JSON.stringify(msg);
+      for (const other of this.ctx.getWebSockets()) if (other !== ws) other.send(out);
       return;
     }
     const target = this.ctx.getWebSockets(String(msg.to || ""))[0];

@@ -6,6 +6,10 @@ A website for calling friends, like FaceTime in your browser.
 - **Calls:** type a friend's username, tap 📞 for voice or 🎥 for video. Their screen rings.
 - **Meetings:** tap *New meeting*, then 🔗 to invite. Up to **12 people**. Others join with the code (like `abc-defg`) or the link.
 - Your friend needs the site open to get your call.
+- **Messages:** tap 💬 to send private messages to friends, even when they're offline.
+- **Chat, reactions and ✋ raise hand** during calls and meetings.
+- **Screen sharing** with 🖥️ (from a PC or Mac; iPads and phones can watch).
+- **Profile pictures:** tap your name at the top to upload a photo or pick an emoji and colour.
 - Passwords are stored safely (hashed), never as plain text.
 
 Runs on Cloudflare's **free** plan.
