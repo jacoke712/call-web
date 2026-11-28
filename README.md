@@ -7,6 +7,7 @@ A website for calling friends, like FaceTime in your browser.
 - **Meetings:** tap *New meeting*, then 🔗 to invite. Up to **12 people**. Others join with the code (like `abc-defg`) or the link.
 - Your friend needs the site open to get your call.
 - **Messages:** tap 💬 to send private messages to friends, even when they're offline.
+- **Group chats:** on the Chats tab tap 👥 New group. Rename it, add people, start a group call, or leave (up to 30 people).
 - **Chat, reactions and ✋ raise hand** during calls and meetings.
 - **Screen sharing** with 🖥️ (from a PC or Mac; iPads and phones can watch).
 - **Profile pictures:** tap your name at the top to upload a photo or pick an emoji and colour.

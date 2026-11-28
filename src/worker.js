@@ -8,6 +8,7 @@ import { DurableObject } from "cloudflare:workers";
 const NAME_RE = /^[a-z0-9_]{3,20}$/;
 const CODE_RE = /^[a-z]{3}-[a-z]{4}$/;
 const MEETING_MAX = 12;
+const GROUP_MAX = 30;
 const SESSION_DAYS = 30;
 
 export default {
@@ -254,6 +255,16 @@ export class Lobby extends DurableObject {
   async deleteAccount(username, password, currentToken) {
     if (!(await this.checkPassword(username, password))) return { error: "Wrong password" };
     await this.logoutAll(username, currentToken);
+    for (const gid of (await this.ctx.storage.get("groups:" + username)) || []) {
+      const g = await this.ctx.storage.get("group:" + gid);
+      if (!g) continue;
+      g.members = g.members.filter(m => m !== username);
+      if (!g.members.length) { await this.ctx.storage.delete("group:" + gid); await this.ctx.storage.delete("gmsgs:" + gid); continue; }
+      if (g.owner === username) g.owner = g.members[0];
+      await this.ctx.storage.put("group:" + gid, g);
+      this.sendTo(g.members, { type: "group", group: g });
+    }
+    await this.ctx.storage.delete("groups:" + username);
     for (const k of ["user:", "profile:", "convos:", "unread:", "settings:", "fails:"]) {
       await this.ctx.storage.delete(k + username);
     }
@@ -303,8 +314,140 @@ export class Lobby extends DurableObject {
     server.serializeAttachment({ name, invisible: !!prefs.invisible });
     const unread = (await this.ctx.storage.get("unread:" + name)) || {};
     const convos = (await this.ctx.storage.get("convos:" + name)) || {};
-    server.send(JSON.stringify({ type: "hello", name, unread, convos, invisible: !!prefs.invisible }));
+    const groups = await this.groupsFor(name);
+    server.send(JSON.stringify({ type: "hello", name, unread, convos, groups, invisible: !!prefs.invisible }));
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // ----- Group chat helpers -----
+  async groupsFor(name) {
+    const ids = (await this.ctx.storage.get("groups:" + name)) || [];
+    const out = {};
+    for (const id of ids) { const g = await this.ctx.storage.get("group:" + id); if (g) out[id] = g; }
+    return out;
+  }
+  sendTo(names, obj) {
+    const out = JSON.stringify(obj);
+    for (const n of names) for (const w of this.ctx.getWebSockets(n)) { try { w.send(out); } catch {} }
+  }
+  async touchConvo(user, key, entry, bumpUnread) {
+    const store = this.ctx.storage;
+    const c = (await store.get("convos:" + user)) || {};
+    c[key] = entry;
+    await store.put("convos:" + user, c);
+    if (bumpUnread) {
+      const u = (await store.get("unread:" + user)) || {};
+      u[key] = (u[key] || 0) + 1;
+      await store.put("unread:" + user, u);
+    }
+  }
+  async dropConvo(user, key) {
+    const store = this.ctx.storage;
+    const c = (await store.get("convos:" + user)) || {}; delete c[key]; await store.put("convos:" + user, c);
+    const u = (await store.get("unread:" + user)) || {}; delete u[key]; await store.put("unread:" + user, u);
+  }
+  // Post a message (or a "jack added sam" note) to a group and tell every member
+  async postToGroup(g, from, text, extra = {}) {
+    const store = this.ctx.storage;
+    const at = Date.now();
+    const m = { from, text, at, ...extra };
+    const msgs = (await store.get("gmsgs:" + g.id)) || [];
+    msgs.push(m);
+    if (msgs.length > 300) msgs.splice(0, msgs.length - 300);
+    await store.put("gmsgs:" + g.id, msgs);
+    for (const member of g.members) {
+      await this.touchConvo(member, "g:" + g.id, { last: text.slice(0, 80), at, from, group: true }, !m.sys && member !== from);
+    }
+    this.sendTo(g.members, { type: "gmsg", gid: g.id, ...m });
+  }
+  async validMembers(names, me) {
+    const out = [];
+    for (const raw of Array.isArray(names) ? names.slice(0, 40) : []) {
+      const n = String(raw).toLowerCase();
+      if (NAME_RE.test(n) && n !== me && !out.includes(n) && (await this.ctx.storage.get("user:" + n))) out.push(n);
+    }
+    return out;
+  }
+
+  async onGroupMessage(ws, from, msg) {
+    const store = this.ctx.storage;
+    const err = (text) => ws.send(JSON.stringify({ type: "gerror", text }));
+
+    if (msg.type === "gcreate") {
+      const name = String(msg.name || "").trim().slice(0, 40);
+      if (!name) return err("Give your group a name");
+      const members = await this.validMembers(msg.members, from);
+      if (!members.length) return err("Add at least one person who has a FaceChat account");
+      const missing = (Array.isArray(msg.members) ? msg.members : []).map(n => String(n).toLowerCase()).filter(n => n !== from && !members.includes(n));
+      const g = { id: randomHex(6), name, owner: from, members: [from, ...members].slice(0, GROUP_MAX), created: Date.now() };
+      await store.put("group:" + g.id, g);
+      for (const m of g.members) {
+        const ids = (await store.get("groups:" + m)) || []; ids.push(g.id); await store.put("groups:" + m, ids);
+      }
+      this.sendTo(g.members, { type: "group", group: g, by: from });
+      await this.postToGroup(g, from, `${from} created the group "${name}"`, { sys: true });
+      ws.send(JSON.stringify({ type: "gcreated", gid: g.id }));
+      if (missing.length) err(`Couldn't find: ${missing.slice(0, 5).join(", ")} (no FaceChat account)`);
+      return;
+    }
+
+    const gid = String(msg.gid || "");
+    const g = /^[0-9a-f]{12}$/.test(gid) ? await store.get("group:" + gid) : null;
+    if (!g || !g.members.includes(from)) return err("You're not in that group");
+
+    if (msg.type === "gmsg") {
+      const text = String(msg.text || "").trim().slice(0, 1000);
+      const extra = {};
+      if (msg.meet && CODE_RE.test(String(msg.meet))) extra.meet = String(msg.meet);
+      if (!text) return;
+      await this.postToGroup(g, from, text, extra);
+      return;
+    }
+    if (msg.type === "ghistory") {
+      ws.send(JSON.stringify({ type: "ghistory", gid, group: g, msgs: (await store.get("gmsgs:" + gid)) || [] }));
+      return;
+    }
+    if (msg.type === "gread") {
+      const u = (await store.get("unread:" + from)) || {};
+      if (u["g:" + gid]) { delete u["g:" + gid]; await store.put("unread:" + from, u); }
+      return;
+    }
+    if (msg.type === "grename") {
+      const name = String(msg.name || "").trim().slice(0, 40);
+      if (!name || name === g.name) return;
+      g.name = name; await store.put("group:" + gid, g);
+      this.sendTo(g.members, { type: "group", group: g });
+      await this.postToGroup(g, from, `${from} renamed the group to "${name}"`, { sys: true });
+      return;
+    }
+    if (msg.type === "gadd") {
+      const valid = await this.validMembers(msg.names, from);
+      const add = valid.filter(n => !g.members.includes(n));
+      const missing = (Array.isArray(msg.names) ? msg.names : []).map(n => String(n).toLowerCase()).filter(n => !valid.includes(n) && n !== from);
+      if (missing.length) err(`Couldn't find: ${missing.slice(0, 5).join(", ")} (no FaceChat account)`);
+      if (!add.length) return missing.length ? undefined : err("They're already in the group");
+      if (g.members.length + add.length > GROUP_MAX) return err(`Groups can have up to ${GROUP_MAX} people`);
+      g.members.push(...add); await store.put("group:" + gid, g);
+      for (const m of add) { const ids = (await store.get("groups:" + m)) || []; ids.push(gid); await store.put("groups:" + m, ids); }
+      this.sendTo(g.members, { type: "group", group: g, by: from });
+      await this.postToGroup(g, from, `${from} added ${add.join(", ")}`, { sys: true });
+      return;
+    }
+    if (msg.type === "gleave") {
+      g.members = g.members.filter(m => m !== from);
+      const ids = ((await store.get("groups:" + from)) || []).filter(i => i !== gid);
+      await store.put("groups:" + from, ids);
+      await this.dropConvo(from, "g:" + gid);
+      this.sendTo([from], { type: "gremoved", gid });
+      if (!g.members.length) {
+        await store.delete("group:" + gid); await store.delete("gmsgs:" + gid);
+        return;
+      }
+      if (g.owner === from) g.owner = g.members[0];
+      await store.put("group:" + gid, g);
+      this.sendTo(g.members, { type: "group", group: g });
+      await this.postToGroup(g, from, `${from} left the group`, { sys: true });
+    }
   }
 
   async webSocketMessage(ws, raw) {
@@ -312,6 +455,9 @@ export class Lobby extends DurableObject {
     let msg;
     try { msg = JSON.parse(raw); } catch { return; }
     const from = ws.deserializeAttachment()?.name;
+    if (from && typeof msg.type === "string" && msg.type[0] === "g" && ["gcreate", "gmsg", "ghistory", "gread", "grename", "gadd", "gleave"].includes(msg.type)) {
+      return this.onGroupMessage(ws, from, msg);
+    }
 
     // Which of these people are online right now? (for the friends list)
     if (msg.type === "presence" && Array.isArray(msg.names)) {

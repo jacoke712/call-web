@@ -333,6 +333,25 @@
   #deleteForm { display:grid; gap:10px; padding:0 0 16px; }
   @media (max-width:560px) { .set-row { flex-wrap:wrap; } .set-row select { width:100%; } .seg { width:100%; } .seg button { flex:1; } }
 
+  /* Groups */
+  .join-btn { background:#2a303b; color:var(--text); flex:none; font-weight:600; }
+  .side-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 4px 0 8px; }
+  .side-head h1 { margin:0 !important; }
+  .side-head .btn { padding:9px 13px; font-size:14px; }
+  .avatar.group .avt { font-size:1.15em; }
+  .msg.sys { align-self:center; background:none; color:var(--muted); font-size:13px; text-align:center; padding:2px 8px; max-width:90%; }
+  .msg .join { display:block; margin-top:8px; background:var(--green); color:#fff; padding:9px 14px; font-weight:700; border-radius:12px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+  .chip { background:#2a303b; border-radius:20px; padding:5px 6px 5px 12px; font-size:14px; display:flex; gap:6px; align-items:center; }
+  .chip button { background:rgba(255,255,255,.1); width:22px; height:22px; padding:0; border-radius:50%; font-size:12px; color:var(--text); }
+  .gpick { max-height:220px; overflow-y:auto; }
+  .gpick label.person { cursor:pointer; }
+  .gpick input[type=checkbox] { width:22px; height:22px; flex:none; padding:0; accent-color:var(--accent); }
+  .modal label.lbl2 { display:block; font-size:14px; color:var(--muted); margin:14px 0 6px; }
+  .ginfo-head { text-align:center; margin-bottom:8px; }
+  .ginfo-head .avatar { margin:0 auto 10px; }
+  .ginfo-actions { display:grid; gap:10px; margin-top:16px; }
+  .tag { font-size:11px; background:#2a303b; color:var(--muted); padding:2px 8px; border-radius:10px; margin-left:6px; font-weight:600; }
   /* Profile editor */
   .modal .card { max-height:92dvh; overflow-y:auto; }
   .prof-preview { text-align:center; margin-bottom:14px; } .prof-preview b { display:block; margin-top:10px; font-size:18px; }
@@ -653,7 +672,7 @@
 <section id="chats" class="hidden">
   <div class="chats-wrap">
     <aside class="chat-side">
-      <h1>Chats</h1>
+      <div class="side-head"><h1>Chats</h1><button class="btn ghost" id="newGroupBtn">👥 New group</button></div>
       <form class="row" id="newChatForm">
         <input id="newChatInput" class="lower" placeholder="Start a chat: type a username" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off">
         <button type="submit" title="Start chat">＋</button>
@@ -669,6 +688,7 @@
           <div class="n"><b id="dmName"></b><span id="dmStatus"></span></div>
           <button class="icon mini voice" id="dmVoice" title="Voice call">📞</button>
           <button class="icon mini video" id="dmVideo" title="Video call">🎥</button>
+          <button class="icon mini hidden" id="dmInfo" title="Group info" style="background:#2a303b">ℹ️</button>
         </div>
         <div class="msgs" id="dmList"></div>
         <form class="msgform" id="dmForm"><input id="dmInput" placeholder="Message…" maxlength="1000" autocomplete="off"><button type="submit">Send</button></form>
@@ -689,6 +709,42 @@
   <form class="msgform" id="panelForm"><input id="panelInput" placeholder="Send a message…" maxlength="500" autocomplete="off"><button type="submit">Send</button></form>
 </div>
 <div id="floatLayer"></div>
+
+<!-- New group / add people -->
+<div id="groupModal" class="modal hidden">
+  <div class="card">
+    <button class="close" id="groupClose" aria-label="Close">✕</button>
+    <h3 id="groupModalTitle">New group</h3>
+    <div id="gNameWrap">
+      <label class="lbl2" for="gName">Group name</label>
+      <input id="gName" maxlength="40" placeholder="e.g. Football squad ⚽" autocomplete="off">
+    </div>
+    <label class="lbl2" for="gAddInput">Add people</label>
+    <form class="row" id="gAddForm"><input id="gAddInput" class="lower" placeholder="type a username" maxlength="20" autocomplete="off" autocapitalize="none" autocorrect="off"><button type="submit" class="join-btn">Add</button></form>
+    <div class="chips" id="gChips"></div>
+    <div class="list-label" id="gFriendsLabel">Your friends</div>
+    <div class="gpick" id="gFriends"></div>
+    <div class="err" id="gErr"></div>
+    <button class="primary" id="gCreate">Create group</button>
+  </div>
+</div>
+
+<!-- Group info -->
+<div id="ginfoModal" class="modal hidden">
+  <div class="card">
+    <button class="close" id="ginfoClose" aria-label="Close">✕</button>
+    <div class="ginfo-head"><div class="avatar xl group" id="ginfoAvatar"></div><h3 id="ginfoName" style="margin:0"></h3></div>
+    <label class="lbl2" for="gRename">Group name</label>
+    <form class="row" id="gRenameForm"><input id="gRename" maxlength="40" autocomplete="off"><button type="submit" class="join-btn">Save</button></form>
+    <div class="list-label" id="ginfoCount"></div>
+    <div id="ginfoMembers"></div>
+    <div class="ginfo-actions">
+      <button class="btn ghost" id="gAddPeople">➕ Add people</button>
+      <button class="btn solid" id="gCallBtn" style="background:var(--green)">🎥 Start a group call</button>
+      <button class="btn danger" id="gLeave">Leave group</button>
+    </div>
+  </div>
+</div>
 
 <!-- Profile editor -->
 <div id="profileModal" class="modal hidden">
@@ -921,7 +977,7 @@ $("pwForm").onsubmit = async (e) => {
 };
 function signedOut(message) {
   closeLobby(); clearInterval(presenceTimer); onlineSet = new Set();
-  me = null; profiles.clear(); dmWith = null; show("landing"); scrollTo(0, 0);
+  me = null; profiles.clear(); dmWith = null; groups = {}; show("landing"); scrollTo(0, 0);
   if (message) toast(message, 4000);
 }
 $("logoutBtn2").onclick = () => $("logoutBtn").click();
@@ -960,7 +1016,7 @@ function closeAuth() { $("authModal").classList.add("hidden"); }
 document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => openAuth(b.dataset.auth));
 $("authClose").onclick = closeAuth;
 $("authModal").onclick = (e) => { if (e.target === $("authModal")) closeAuth(); };
-addEventListener("keydown", (e) => { if (e.key === "Escape") { closeAuth(); $("profileModal").classList.add("hidden"); } });
+addEventListener("keydown", (e) => { if (e.key === "Escape") { closeAuth(); ["profileModal", "groupModal", "ginfoModal"].forEach(id => $(id).classList.add("hidden")); } });
 $("tabSignup").onclick = () => setAuthMode("signup");
 $("tabLogin").onclick = () => setAuthMode("login");
 
@@ -1125,7 +1181,7 @@ let noAnswerTimer, clockTimer;
 
 async function onLobby(msg) {
   if (msg.type === "hello") {
-    setOnline(true); unread = msg.unread || {}; convos = msg.convos || {};
+    setOnline(true); unread = msg.unread || {}; convos = msg.convos || {}; groups = msg.groups || {};
     if (typeof msg.invisible === "boolean") { settings.invisible = msg.invisible; saveSettings(); }
     startPresence(); updateMsgBadges();
     if (isShown("home")) renderHome();
@@ -1136,10 +1192,16 @@ async function onLobby(msg) {
     onlineSet = new Set(msg.online || []);
     if (!call && !meet) {
       renderFriends(); updateDots();
-      if (dmWith) $("dmStatus").textContent = onlineSet.has(dmWith) ? "Online" : "Offline";
+      if (dmWith && !isG(dmWith)) $("dmStatus").textContent = onlineSet.has(dmWith) ? "Online" : "Offline";
+      if (ginfoId && !$("ginfoModal").classList.contains("hidden")) document.querySelectorAll("#ginfoMembers .person").forEach(r => {
+        const nm = r.querySelector("b")?.firstChild?.textContent; const sp = r.querySelector(".n > span");
+        if (nm && sp && nm !== me) sp.textContent = onlineSet.has(nm) ? "Online" : "Offline";
+      });
     }
     return;
   }
+
+  if (["group", "gcreated", "gmsg", "ghistory", "gremoved", "gerror"].includes(msg.type)) return onGroupEvent(msg);
 
   // ----- Private messages -----
   if (msg.type === "dm" || msg.type === "dmsent") {
@@ -1798,6 +1860,219 @@ $("answerBtn").onclick = answer;
 // ======================================================================
 // Chats page
 // ======================================================================
+// ======================================================================
+// Group chats
+// ======================================================================
+let groups = {};                       // id -> { id, name, owner, members }
+const isG = (k) => typeof k === "string" && k.startsWith("g:");
+const gidOf = (k) => k.slice(2);
+function chatTitle(k) { return isG(k) ? (groups[gidOf(k)]?.name || "Group") : k; }
+function groupColor(gid) { let h = 0; for (const ch of gid) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function paintGroupAvatar(a, gid) {
+  delete a.dataset.av;
+  a.style.backgroundImage = ""; a.style.backgroundColor = groupColor(gid);
+  a.classList.add("group"); a.classList.remove("emoji");
+  let t = a.querySelector(".avt"); if (!t) { t = el("span", "avt"); a.prepend(t); }
+  t.textContent = "👥";
+}
+function chatAvatar(k) {
+  if (!isG(k)) return personAvatar(k);
+  const a = el("div", "avatar"); paintGroupAvatar(a, gidOf(k)); return a;
+}
+function convoPreview(k, c) {
+  if (c.group) return c.from === me ? "You: " + c.last : (c.last.startsWith(c.from + " ") ? c.last : `${c.from}: ${c.last}`);
+  return (c.from === me ? "You: " : "") + c.last;
+}
+function openChat(k) { isG(k) ? openGroup(gidOf(k)) : openDm(k); }
+
+function openGroup(gid) {
+  if (call || meet) return;
+  const g = groups[gid]; if (!g) return toast("That group isn't available");
+  dmWith = "g:" + gid;
+  paintGroupAvatar($("dmAvatar"), gid);
+  renderGroupHeader();
+  $("dmVoice").classList.add("hidden"); $("dmInfo").classList.remove("hidden");
+  $("dmVideo").title = "Start a group call";
+  $("dmList").innerHTML = ""; $("dmList").append(el("p", "empty", "Loading…"));
+  $("chatEmpty").classList.add("hidden"); $("chatConvo").classList.remove("hidden");
+  show("chats"); $("chats").classList.add("open");
+  sendLobby({ type: "ghistory", gid });
+  if (unread[dmWith]) { delete unread[dmWith]; sendLobby({ type: "gread", gid }); updateMsgBadges(); }
+  renderChatList();
+  if (!hasTouch) $("dmInput").focus();
+}
+function renderGroupHeader() {
+  if (!isG(dmWith)) return;
+  const g = groups[gidOf(dmWith)]; if (!g) return;
+  $("dmName").textContent = g.name;
+  const others = g.members.filter(m => m !== me);
+  $("dmStatus").textContent = `${g.members.length} people · you, ${others.slice(0, 4).join(", ")}${others.length > 4 ? "…" : ""}`;
+}
+function groupBubble(m) {
+  if (m.sys) return el("div", "msg sys", m.text);
+  const b = bubble(m.from, m.text, m.at, m.from === me, true);
+  if (m.meet) {
+    const j = el("button", "join", "🎥 Join call"); j.onclick = () => joinMeeting(m.meet);
+    b.insertBefore(j, b.lastChild);
+  }
+  return b;
+}
+function addGroupBubble(m) {
+  const box = $("dmList");
+  box.querySelector(".empty")?.remove();
+  box.append(groupBubble(m));
+  box.scrollTop = box.scrollHeight;
+}
+function startGroupCall() {
+  if (!isG(dmWith)) return;
+  const code = newCode();
+  sendLobby({ type: "gmsg", gid: gidOf(dmWith), text: "started a group call 🎥", meet: code });
+  $("ginfoModal").classList.add("hidden");
+  joinMeeting(code);
+}
+
+// --- messages from the server about groups
+function onGroupEvent(msg) {
+  if (msg.type === "group") {
+    const isNew = !groups[msg.group.id];
+    groups[msg.group.id] = msg.group;
+    if (isNew && msg.by && msg.by !== me) { toast(`👥 ${msg.by} added you to "${msg.group.name}"`, 4000); msgSound(); }
+    if (dmWith === "g:" + msg.group.id) renderGroupHeader();
+    if (!$("ginfoModal").classList.contains("hidden") && ginfoId === msg.group.id) renderGroupInfo();
+  }
+  if (msg.type === "gcreated") { $("groupModal").classList.add("hidden"); openGroup(msg.gid); }
+  if (msg.type === "gmsg") {
+    const k = "g:" + msg.gid;
+    convos[k] = { last: msg.text.slice(0, 80), at: msg.at, from: msg.from, group: true };
+    if (dmWith === k && isShown("chats")) {
+      addGroupBubble(msg);
+      if (!msg.sys && msg.from !== me) { sendLobby({ type: "gread", gid: msg.gid }); msgSound(); }
+    } else if (!msg.sys && msg.from !== me) {
+      unread[k] = (unread[k] || 0) + 1;
+      msgSound();
+      toast(msg.meet ? `🎥 ${msg.from} started a call in ${chatTitle(k)}` : `💬 ${chatTitle(k)} · ${msg.from}: ${msg.text.slice(0, 50)}`, 4000);
+    }
+  }
+  if (msg.type === "ghistory") {
+    groups[msg.gid] = msg.group;
+    if (dmWith !== "g:" + msg.gid) return;
+    renderGroupHeader();
+    $("dmList").innerHTML = "";
+    msg.msgs.forEach(m => $("dmList").append(groupBubble(m)));
+    $("dmList").scrollTop = $("dmList").scrollHeight;
+  }
+  if (msg.type === "gremoved") {
+    const k = "g:" + msg.gid;
+    delete groups[msg.gid]; delete convos[k]; delete unread[k];
+    $("ginfoModal").classList.add("hidden");
+    if (dmWith === k) closeConvo();
+    toast("You left the group");
+  }
+  if (msg.type === "gerror") {
+    if (!$("groupModal").classList.contains("hidden")) $("gErr").textContent = msg.text; else toast(msg.text);
+  }
+  if (isShown("chats")) renderChatList();
+  if (isShown("home")) renderConvos();
+  updateMsgBadges();
+}
+
+// --- New group / add people
+let gMode = "new", gPicked = [];
+function openGroupModal(mode) {
+  gMode = mode; gPicked = [];
+  $("groupModalTitle").textContent = mode === "new" ? "New group" : "Add people";
+  $("gNameWrap").classList.toggle("hidden", mode !== "new");
+  $("gCreate").textContent = mode === "new" ? "Create group" : "Add to group";
+  $("gName").value = ""; $("gAddInput").value = ""; $("gErr").textContent = "";
+  renderGroupPicker();
+  $("groupModal").classList.remove("hidden");
+  if (mode === "new") $("gName").focus(); else $("gAddInput").focus();
+}
+function renderGroupPicker() {
+  const already = gMode === "add" ? (groups[ginfoId]?.members || []) : [];
+  const chips = $("gChips"); chips.innerHTML = "";
+  for (const n of gPicked) {
+    const c = el("span", "chip", n); const x = el("button", "", "✕"); x.type = "button";
+    x.onclick = () => { gPicked = gPicked.filter(p => p !== n); renderGroupPicker(); };
+    c.append(x); chips.append(c);
+  }
+  const friends = store.get(friendKey(), []).filter(f => !already.includes(f));
+  const box = $("gFriends"); box.innerHTML = "";
+  $("gFriendsLabel").classList.toggle("hidden", !friends.length);
+  for (const f of friends) {
+    const row = el("label", "person");
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = gPicked.includes(f);
+    cb.onchange = () => { gPicked = cb.checked ? [...gPicked, f] : gPicked.filter(p => p !== f); renderGroupPicker(); };
+    const n = el("div", "n"); n.append(el("b", "", f));
+    row.append(personAvatar(f), n, cb); box.append(row);
+  }
+}
+$("gAddForm").onsubmit = (e) => {
+  e.preventDefault();
+  const n = clean($("gAddInput").value);
+  if (!NAME_RE.test(n)) return ($("gErr").textContent = "Usernames are 3–20 letters, numbers or _");
+  if (n === me) return ($("gErr").textContent = "You're already in it 😄");
+  if (gMode === "add" && groups[ginfoId]?.members.includes(n)) return ($("gErr").textContent = `${n} is already in the group`);
+  if (!gPicked.includes(n)) gPicked.push(n);
+  $("gAddInput").value = ""; $("gErr").textContent = ""; renderGroupPicker();
+};
+$("gCreate").onclick = () => {
+  const typed = clean($("gAddInput").value);
+  if (NAME_RE.test(typed) && typed !== me && !gPicked.includes(typed)) gPicked.push(typed);
+  if (!gPicked.length) return ($("gErr").textContent = "Add at least one person");
+  if (gMode === "new") {
+    const name = $("gName").value.trim();
+    if (!name) return ($("gErr").textContent = "Give your group a name");
+    sendLobby({ type: "gcreate", name, members: gPicked });
+  } else {
+    sendLobby({ type: "gadd", gid: ginfoId, names: gPicked });
+    $("groupModal").classList.add("hidden");
+  }
+};
+$("groupClose").onclick = () => $("groupModal").classList.add("hidden");
+$("groupModal").onclick = (e) => { if (e.target === $("groupModal")) $("groupModal").classList.add("hidden"); };
+$("newGroupBtn").onclick = () => openGroupModal("new");
+
+// --- Group info
+let ginfoId = null;
+function openGroupInfo() {
+  if (!isG(dmWith)) return;
+  ginfoId = gidOf(dmWith); renderGroupInfo();
+  $("ginfoModal").classList.remove("hidden");
+}
+function renderGroupInfo() {
+  const g = groups[ginfoId]; if (!g) return;
+  paintGroupAvatar($("ginfoAvatar"), g.id);
+  $("ginfoName").textContent = g.name; $("gRename").value = g.name;
+  $("ginfoCount").textContent = `${g.members.length} people`;
+  const box = $("ginfoMembers"); box.innerHTML = "";
+  for (const m of [...g.members].sort((a, b) => (b === me) - (a === me) || a.localeCompare(b))) {
+    const row = el("div", "person");
+    const n = el("div", "n"); const b = el("b", "", m);
+    if (m === me) b.append(el("span", "tag", "you"));
+    if (m === g.owner) b.append(el("span", "tag", "creator"));
+    n.append(b, el("span", "", m === me ? "That's you" : onlineSet.has(m) ? "Online" : "Offline"));
+    row.append(m === me ? avatar(m) : personAvatar(m), n);
+    if (m !== me) row.append(...rowButtons(m, false));
+    box.append(row);
+  }
+  sendLobby({ type: "presence", names: g.members.filter(m => m !== me) });
+}
+$("gRenameForm").onsubmit = (e) => {
+  e.preventDefault();
+  const name = $("gRename").value.trim();
+  if (name && ginfoId) { sendLobby({ type: "grename", gid: ginfoId, name }); toast("Group renamed"); }
+};
+$("gAddPeople").onclick = () => { $("ginfoModal").classList.add("hidden"); openGroupModal("add"); };
+$("gCallBtn").onclick = startGroupCall;
+$("gLeave").onclick = () => {
+  const g = groups[ginfoId]; if (!g) return;
+  if (confirm(`Leave "${g.name}"? You won't get its messages any more.`)) sendLobby({ type: "gleave", gid: ginfoId });
+};
+$("ginfoClose").onclick = () => $("ginfoModal").classList.add("hidden");
+$("ginfoModal").onclick = (e) => { if (e.target === $("ginfoModal")) $("ginfoModal").classList.add("hidden"); };
+$("dmInfo").onclick = openGroupInfo;
+
 let dmWith = null;
 function openChats() {
   if (call || meet) return;
@@ -1808,7 +2083,9 @@ function openChats() {
 function openDm(name) {
   if (call || meet) return;
   dmWith = name;
+  $("dmAvatar").classList.remove("group");
   setAv("dmAvatar", name);
+  $("dmVoice").classList.remove("hidden"); $("dmInfo").classList.add("hidden"); $("dmVideo").title = "Video call";
   $("dmName").textContent = name;
   $("dmStatus").textContent = onlineSet.has(name) ? "Online" : "Offline";
   $("dmList").innerHTML = ""; $("dmList").append(el("p", "empty", "Loading…"));
@@ -1829,24 +2106,24 @@ function closeConvo() {
 function renderChatList() {
   const box = $("chatList"); box.innerHTML = "";
   const list = Object.entries(convos).sort((a, b) => b[1].at - a[1].at);
-  const item = (name, preview, when) => {
-    const row = el("div", "chat-item" + (name === dmWith ? " active" : "") + (unread[name] ? " unread" : ""));
-    const n = el("div", "n"); n.append(el("b", "", name), el("span", "", preview));
-    row.append(personAvatar(name), n);
+  const item = (k, preview, when) => {
+    const row = el("div", "chat-item" + (k === dmWith ? " active" : "") + (unread[k] ? " unread" : ""));
+    const n = el("div", "n"); n.append(el("b", "", chatTitle(k)), el("span", "", preview));
+    row.append(chatAvatar(k), n);
     if (when) row.append(el("span", "when", when));
-    if (unread[name]) row.append(el("span", "ubadge", unread[name]));
-    row.onclick = () => openDm(name);
+    if (unread[k]) row.append(el("span", "ubadge", unread[k]));
+    row.onclick = () => openChat(k);
     box.append(row);
   };
   if (list.length) {
-    for (const [name, c] of list) item(name, (c.from === me ? "You: " : "") + c.last, timeAgo(c.at));
+    for (const [k, c] of list) item(k, convoPreview(k, c), timeAgo(c.at));
   }
   const friends = store.get(friendKey(), []).filter(f => !convos[f]);
   if (friends.length) {
     box.append(el("div", "list-label", "Friends"));
     for (const f of friends) item(f, onlineSet.has(f) ? "Online · say hi!" : "Tap to start a chat", "");
   }
-  if (!list.length && !friends.length) box.append(el("p", "empty", "No chats yet. Type a username above to start one."));
+  if (!list.length && !friends.length) box.append(el("p", "empty", "No chats yet. Type a username above to start one, or tap 👥 New group."));
 }
 function addDmBubble(m) {
   const box = $("dmList");
@@ -1859,7 +2136,8 @@ $("dmForm").onsubmit = (e) => {
   const text = $("dmInput").value.trim();
   if (!text || !dmWith) return;
   if (!online) return toast("Not connected yet, try again in a sec");
-  sendLobby({ type: "dm", to: dmWith, text });
+  if (isG(dmWith)) sendLobby({ type: "gmsg", gid: gidOf(dmWith), text });
+  else sendLobby({ type: "dm", to: dmWith, text });
   $("dmInput").value = "";
 };
 $("newChatForm").onsubmit = (e) => {
@@ -1872,7 +2150,7 @@ $("newChatForm").onsubmit = (e) => {
 };
 $("dmBack").onclick = closeConvo;
 $("dmVoice").onclick = () => placeCall("audio", dmWith);
-$("dmVideo").onclick = () => placeCall("video", dmWith);
+$("dmVideo").onclick = () => isG(dmWith) ? startGroupCall() : placeCall("video", dmWith);
 document.querySelectorAll(".tabsnav [data-page]").forEach(b => b.onclick = () => ({ chats: openChats, settings: openSettings, home: goHome })[b.dataset.page]());
 $("brandHome").onclick = (e) => { e.preventDefault(); goHome(); };
 $("seeChats").onclick = () => openChats();
@@ -1934,13 +2212,13 @@ function renderConvos() {
   if (!list.length) { box.append(el("p", "empty", "No chats yet. Open the Chats page to send a message.")); return; }
   for (const [name, c] of list) {
     const row = el("div", "person"); row.style.cursor = "pointer";
-    const n = el("div", "n"); n.append(el("b", "", name));
-    const preview = el("span", "", (c.from === me ? "You: " : "") + c.last + " · " + timeAgo(c.at));
+    const n = el("div", "n"); n.append(el("b", "", chatTitle(name)));
+    const preview = el("span", "", convoPreview(name, c) + " · " + timeAgo(c.at));
     if (unread[name]) { preview.style.color = "var(--text)"; preview.style.fontWeight = "600"; }
     n.append(preview);
-    row.append(personAvatar(name), n);
+    row.append(chatAvatar(name), n);
     if (unread[name]) row.append(el("span", "ubadge", unread[name]));
-    row.onclick = () => openDm(name);
+    row.onclick = () => openChat(name);
     box.append(row);
   }
 }
@@ -2017,7 +2295,7 @@ function renderHome() {
 let presenceTimer;
 function checkPresence() {
   if (!me) return;
-  const names = [...new Set([dmWith, ...store.get(friendKey(), []), ...store.get(histKey(), []).map(c => c.peer), ...Object.keys(convos)].filter(Boolean))].slice(0, 50);
+  const names = [...new Set([dmWith, ...store.get(friendKey(), []), ...store.get(histKey(), []).map(c => c.peer), ...Object.keys(convos)].filter(k => k && !isG(k)))].slice(0, 50);
   if (names.length) sendLobby({ type: "presence", names });
 }
 function startPresence() { clearInterval(presenceTimer); checkPresence(); presenceTimer = setInterval(checkPresence, 15000); }
