@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Call Web</title>
+<title>FaceChat</title>
 <style>
   :root { --bg:#0e1116; --panel:#171b22; --line:#2a303b; --text:#eef1f5; --muted:#8a93a3;
           --accent:#3d8bfd; --green:#30a46c; --red:#e5484d; --purple:#8e4ec6; }
@@ -309,7 +309,7 @@
 <!-- ========== FRONT PAGE ========== -->
 <section id="landing" class="hidden">
   <nav class="nav"><div class="wrap">
-    <a class="brand" href="#top">📞 Call Web</a>
+    <a class="brand" href="#top">📞 FaceChat</a>
     <div class="navlinks">
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
@@ -370,7 +370,7 @@
     <button class="btn solid big" data-auth="signup">Create my account</button>
   </section>
 
-  <footer><div class="wrap"><span>📞 Call Web</span><span>Made by Jack · Runs on Cloudflare</span></div></footer>
+  <footer><div class="wrap"><span>📞 FaceChat</span><span>Made by Jack · Runs on Cloudflare</span></div></footer>
 </section>
 
 <!-- Sign up / Log in pop-up -->
@@ -396,7 +396,7 @@
 
 <!-- ========== Top bar when logged in ========== -->
 <nav class="nav hidden" id="appNav"><div class="wrap">
-  <a class="brand" href="#" id="brandHome">📞 <span class="bt">Call Web</span></a>
+  <a class="brand" href="#" id="brandHome">📞 <span class="bt">FaceChat</span></a>
   <div class="tabsnav">
     <button data-page="home" class="on">🏠 Home</button>
     <button data-page="chats">💬 Chats<span class="badge hidden" id="chatsBadge"></span></button>
@@ -1343,7 +1343,7 @@ function leaveMeeting(message) {
 $("leaveBtn").onclick = () => leaveMeeting();
 $("inviteBtn").onclick = async () => {
   const link = `${location.origin}/#meet=${meet.code}`;
-  const text = `Join my Call Web meeting! Code: ${meet.code}`;
+  const text = `Join my FaceChat meeting! Code: ${meet.code}`;
   if (navigator.share) { try { await navigator.share({ title: "Join my meeting", text, url: link }); } catch {} return; }
   try { await navigator.clipboard.writeText(link); toast("Invite link copied! Code: " + meet.code, 4000); }
   catch { toast("Meeting code: " + meet.code, 6000); }
@@ -1609,7 +1609,7 @@ $("brandHome").onclick = (e) => { e.preventDefault(); goHome(); };
 $("seeChats").onclick = () => openChats();
 function updateMsgBadges() {
   const total = Object.values(unread).reduce((a, b) => a + b, 0);
-  document.title = total ? `(${total}) Call Web` : "Call Web";
+  document.title = total ? `(${total}) FaceChat` : "FaceChat";
   $("chatsBadge").textContent = total; $("chatsBadge").classList.toggle("hidden", !total);
 }
 

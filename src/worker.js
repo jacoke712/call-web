@@ -1,4 +1,4 @@
-// Call Web — Cloudflare Worker
+// FaceChat — Cloudflare Worker
 // - Accounts: sign up, log in, log out (stored in the Lobby Durable Object)
 // - 1-to-1 calls: the Lobby passes ring / answer / hang-up messages between people
 // - Meetings: one Meeting Durable Object per meeting code, up to 12 people
