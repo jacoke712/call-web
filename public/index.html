@@ -254,7 +254,8 @@
   .tabsnav button { padding:8px 14px; background:none; color:var(--muted); font-weight:600; font-size:15px; border-radius:9px; position:relative; }
   .tabsnav button.on { background:var(--panel); color:var(--text); }
   #appNav .btn { white-space:nowrap; }
-  @media (max-width:560px) { .brand .bt { display:none; } .me-chip b { display:none; } #appNav .btn { padding:9px 11px; font-size:14px; } .tabsnav button { padding:8px 10px; } }
+  @media (max-width:760px) { #logoutBtn { display:none; } .me-chip b { display:none; } }
+  @media (max-width:560px) { .brand .bt { display:none; } .tabsnav button { padding:8px 9px; font-size:14px; } .me-chip { padding:4px !important; } .me-chip b, .me-chip { font-size:0; } .me-chip .avatar { font-size:13px; } }
   /* Chats page */
   #chats { height:calc(100dvh - 67px); }
   .chats-wrap { max-width:1100px; margin:0 auto; height:100%; display:grid; grid-template-columns:340px 1fr; }
@@ -289,6 +290,49 @@
     #chats:not(.open) .chat-main { display:none; }
     .dm-head .back { display:grid; }
   }
+  /* ---------- Settings ---------- */
+  :root { --ts:1; }
+  #home .dash, .settings-wrap { zoom:var(--ts); }
+  .msg { font-size:calc(16px * var(--ts)); }
+  #settings { padding-bottom:60px; }
+  .settings-wrap { max-width:760px; display:grid; gap:18px; padding-top:26px; }
+  .page-title { margin:0; font-size:34px; letter-spacing:-.5px; }
+  .set-nav { display:flex; gap:8px; flex-wrap:wrap; }
+  .set-nav a { background:var(--panel); color:#c3cad6; text-decoration:none; padding:8px 13px; border-radius:20px; font-size:14px; }
+  .set-nav a:hover { color:#fff; }
+  .set-card { padding:6px 22px; scroll-margin-top:80px; }
+  .set-card > h2 { font-size:19px; color:var(--text); margin:16px 0 4px; }
+  .set-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0; border-top:1px solid var(--line); }
+  .set-card > h2 + .set-row, .set-card > h2 + .set-form { border-top:0; }
+  .set-row > div:first-child { flex:1; min-width:0; }
+  .set-row b { display:block; font-size:16px; }
+  .set-row span { display:block; font-size:14px; color:var(--muted); margin-top:3px; line-height:1.4; }
+  .set-row.col { flex-direction:column; align-items:stretch; gap:10px; }
+  .set-row select { width:auto; min-width:170px; padding:11px 12px; }
+  .set-row.col select { width:100%; }
+  label.set-row { cursor:pointer; }
+  .set-form { display:grid; gap:10px; padding:16px 0; border-top:1px solid var(--line); }
+  .set-form .err { margin:0; min-height:0; }
+  .set-form .btn { justify-self:start; }
+  .set-profile { display:flex; align-items:center; gap:20px; padding:14px 0 20px; }
+  .set-profile .avatar.xl { margin:0; flex:none; }
+  .set-profile b { font-size:22px; display:block; }
+  .set-profile > div > span { display:block; color:var(--muted); font-size:14px; margin:4px 0 12px; }
+  .btn.danger { background:var(--red); color:#fff; }
+  .switch { appearance:none; -webkit-appearance:none; width:52px !important; height:32px; padding:0 !important; border:0 !important; border-radius:16px;
+            background:#3a414d; position:relative; cursor:pointer; flex:none; transition:background .2s; margin:0; }
+  .switch::after { content:""; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:50%; background:#fff; transition:transform .2s; }
+  .switch:checked { background:var(--green); }
+  .switch:checked::after { transform:translateX(20px); }
+  .seg { display:flex; background:var(--bg); border-radius:12px; padding:4px; flex:none; }
+  .seg button { background:none; color:var(--muted); padding:9px 12px; font-size:14px; font-weight:600; border-radius:9px; }
+  .seg button.on { background:#2a303b; color:var(--text); }
+  .row-ctl { display:flex; gap:8px; align-items:center; flex:none; }
+  #camPreview { width:100%; max-width:360px; aspect-ratio:4/3; object-fit:cover; border-radius:14px; background:#000; }
+  .about { color:#c3cad6; line-height:1.6; margin:4px 0 18px; }
+  #deleteForm { display:grid; gap:10px; padding:0 0 16px; }
+  @media (max-width:560px) { .set-row { flex-wrap:wrap; } .set-row select { width:100%; } .seg { width:100%; } .seg button { flex:1; } }
+
   /* Profile editor */
   .modal .card { max-height:92dvh; overflow-y:auto; }
   .prof-preview { text-align:center; margin-bottom:14px; } .prof-preview b { display:block; margin-top:10px; font-size:18px; }
@@ -400,6 +444,7 @@
   <div class="tabsnav">
     <button data-page="home" class="on">🏠 Home</button>
     <button data-page="chats">💬 Chats<span class="badge hidden" id="chatsBadge"></span></button>
+    <button data-page="settings">⚙️ Settings</button>
   </div>
   <div class="navlinks" style="gap:8px">
     <button class="me-chip" id="profileBtn" title="Edit profile"><span class="avatar sm" id="meAvatar"></span><b id="myName"></b> ✏️</button>
@@ -456,15 +501,95 @@
           <h2>Recent meetings</h2>
           <div id="recentMeets"></div>
         </div>
-        <div class="card">
-          <h2>Microphone</h2>
-          <select id="micSelect"><option value="">Default mic</option></select>
-          <div class="testrow"><button id="testBtn">Test my mic</button>
-            <div class="meter" style="flex:1"><i style="width:100%"><b id="testBar"></b></i></div></div>
-        </div>
       </div>
     </div>
     <p class="tip">Keep this page open so friends can call you.</p>
+  </div>
+</section>
+
+<!-- ========== Settings ========== -->
+<section id="settings" class="hidden">
+  <div class="wrap settings-wrap">
+    <h1 class="page-title">Settings</h1>
+    <div class="set-nav">
+      <a href="#set-profile">Profile</a><a href="#set-account">Account</a><a href="#set-av">Audio &amp; video</a>
+      <a href="#set-calls">Calls &amp; sounds</a><a href="#set-privacy">Privacy</a><a href="#set-look">Appearance</a><a href="#set-about">About</a>
+    </div>
+
+    <div class="card set-card" id="set-profile">
+      <h2>Profile</h2>
+      <div class="set-profile">
+        <div class="avatar xl" id="setAvatar"></div>
+        <div><b id="setName"></b><span>This is your username. Friends call and message you with it.</span>
+          <button class="btn solid" id="setEditPic">Change picture</button></div>
+      </div>
+    </div>
+
+    <div class="card set-card" id="set-account">
+      <h2>Account</h2>
+      <form class="set-form" id="pwForm">
+        <div class="set-row" style="border:0;padding:0"><div><b>Change password</b><span>You'll stay logged in on this device.</span></div></div>
+        <input type="password" id="pwCurrent" placeholder="Current password" autocomplete="current-password" maxlength="200">
+        <input type="password" id="pwNew" placeholder="New password (at least 6 characters)" autocomplete="new-password" maxlength="200">
+        <input type="password" id="pwNew2" placeholder="Type the new password again" autocomplete="new-password" maxlength="200">
+        <div class="err" id="pwErr"></div>
+        <button class="btn solid" type="submit">Update password</button>
+      </form>
+      <div class="set-row"><div><b>Log out</b><span>Sign out of FaceChat on this device.</span></div><button class="btn ghost" id="logoutBtn2">Log out</button></div>
+      <div class="set-row"><div><b>Log out everywhere</b><span>Signs you out on every device, like if you forgot to log out at a friend's house.</span></div><button class="btn ghost" id="logoutAllBtn">Log out all</button></div>
+      <div class="set-row"><div><b>Delete account</b><span>Removes your account, picture and chats list. This can't be undone.</span></div><button class="btn danger" id="deleteBtn">Delete</button></div>
+      <form id="deleteForm" class="hidden">
+        <input type="password" id="deletePw" placeholder="Type your password to confirm" autocomplete="current-password" maxlength="200">
+        <div class="err" id="deleteErr" style="margin:0"></div>
+        <div class="row"><button class="btn danger" type="submit">Delete my account forever</button><button class="btn ghost" type="button" id="deleteCancel">Cancel</button></div>
+      </form>
+    </div>
+
+    <div class="card set-card" id="set-av">
+      <h2>Audio &amp; video</h2>
+      <div class="set-row col"><div><b>Microphone</b><span>Pick which mic to use, then test it. The bar should move when you talk.</span></div>
+        <select id="micSelect"><option value="">Default mic</option></select>
+        <div class="testrow"><button id="testBtn">Test my mic</button>
+          <div class="meter" style="flex:1"><i style="width:100%"><b id="testBar"></b></i></div></div>
+      </div>
+      <div class="set-row col"><div><b>Camera</b><span>Pick which camera to use for video calls and meetings.</span></div>
+        <select id="camSelect"><option value="">Default camera</option></select>
+        <div class="testrow"><button id="camTestBtn">Preview camera</button></div>
+        <video id="camPreview" class="hidden mirror" autoplay playsinline muted></video>
+      </div>
+      <label class="set-row"><div><b>Reduce background noise</b><span>Cuts out fans, typing and other noise.</span></div><input type="checkbox" class="switch" data-setting="noiseSup"></label>
+      <label class="set-row"><div><b>Start with my camera off</b><span>Your camera starts switched off in video calls and meetings. Tap 📷 to turn it on.</span></div><input type="checkbox" class="switch" data-setting="camOffStart"></label>
+      <label class="set-row"><div><b>Join meetings muted</b><span>Your mic starts off when you join a meeting.</span></div><input type="checkbox" class="switch" data-setting="joinMuted"></label>
+    </div>
+
+    <div class="card set-card" id="set-calls">
+      <h2>Calls &amp; sounds</h2>
+      <div class="set-row"><div><b>Ringtone</b><span>The sound you hear when someone calls you.</span></div>
+        <div class="row-ctl"><select id="ringSelect"><option value="classic">Classic</option><option value="chime">Chime</option><option value="retro">Retro</option><option value="off">Silent</option></select>
+        <button class="btn ghost" id="ringPreview" title="Play">▶</button></div></div>
+      <label class="set-row"><div><b>Message sounds</b><span>A little ding when a message arrives.</span></div><input type="checkbox" class="switch" data-setting="msgSounds"></label>
+      <label class="set-row"><div><b>Join &amp; leave sounds</b><span>Plays when people join or leave a meeting.</span></div><input type="checkbox" class="switch" data-setting="joinSounds"></label>
+      <label class="set-row"><div><b>Vibrate</b><span>Vibrates when someone calls (phones that support it).</span></div><input type="checkbox" class="switch" data-setting="vibrate"></label>
+    </div>
+
+    <div class="card set-card" id="set-privacy">
+      <h2>Privacy</h2>
+      <div class="set-row"><div><b>Who can call me</b><span>Calls from anyone else show up as missed calls.</span></div>
+        <select id="whoCalls"><option value="everyone">Everyone</option><option value="friends">Friends only</option><option value="nobody">Nobody (do not disturb)</option></select></div>
+      <label class="set-row"><div><b>Appear offline</b><span>Friends won't see your green dot. You can still call and get calls.</span></div><input type="checkbox" class="switch" data-setting="invisible"></label>
+    </div>
+
+    <div class="card set-card" id="set-look">
+      <h2>Appearance</h2>
+      <div class="set-row col"><div><b>Accent colour</b><span>The colour of buttons and highlights.</span></div><div class="swatches" id="accentSwatches"></div></div>
+      <div class="set-row"><div><b>Text size</b><span>Makes the home, settings and chat text bigger.</span></div>
+        <div class="seg" id="sizeSeg"><button data-size="1">Normal</button><button data-size="1.1">Large</button><button data-size="1.2">Extra large</button></div></div>
+    </div>
+
+    <div class="card set-card" id="set-about">
+      <h2>About</h2>
+      <p class="about">📞 <b>FaceChat</b> · version 1.0<br>Made by Jack. Runs on Cloudflare.<br>Your voice and video go straight between devices, not through our server. Passwords are stored safely and never as plain text.</p>
+    </div>
   </div>
 </section>
 
@@ -589,11 +714,12 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const SCREENS = ["landing", "home", "outgoing", "incoming", "call", "meeting", "chats"];
+const SCREENS = ["landing", "home", "outgoing", "incoming", "call", "meeting", "chats", "settings"];
 const isShown = (id) => !$(id).classList.contains("hidden");
 function show(name) {
   SCREENS.forEach(s => $(s).classList.toggle("hidden", s !== name));
-  $("appNav").classList.toggle("hidden", name !== "home" && name !== "chats");
+  $("appNav").classList.toggle("hidden", !["home", "chats", "settings"].includes(name));
+  if (name !== "settings" && typeof stopCamPreview === "function") { stopCamPreview(); stopTest(); }
   document.querySelectorAll(".tabsnav [data-page]").forEach(b => b.classList.toggle("on", b.dataset.page === name));
   if (name !== "call" && name !== "meeting") { $("reactPicker").classList.add("hidden"); $("chatPanel").classList.add("hidden"); }
 }
@@ -705,6 +831,117 @@ $("profSave").onclick = async () => {
 };
 
 // ======================================================================
+// Settings
+// ======================================================================
+const DEFAULTS = { noiseSup: true, camOffStart: false, joinMuted: false, ring: "classic", msgSounds: true,
+                   joinSounds: true, vibrate: true, whoCalls: "everyone", invisible: false, accent: "#3d8bfd", size: 1, cam: "" };
+const settings = Object.assign({}, DEFAULTS, store.get("settings", {}));
+function saveSettings() { store.set("settings", settings); }
+const ACCENTS = ["#3d8bfd", "#8e4ec6", "#30a46c", "#e5484d", "#d97706", "#0e7490", "#db2777"];
+function applyLook() {
+  document.documentElement.style.setProperty("--accent", settings.accent);
+  document.documentElement.style.setProperty("--ts", settings.size);
+}
+applyLook();
+
+function openSettings() {
+  if (call || meet) return;
+  renderSettings(); show("settings"); scrollTo(0, 0);
+  listMics(); listCams();
+}
+function renderSettings() {
+  setAv("setAvatar", me); $("setName").textContent = me;
+  document.querySelectorAll("[data-setting]").forEach(i => { i.checked = !!settings[i.dataset.setting]; });
+  $("ringSelect").value = settings.ring;
+  $("whoCalls").value = settings.whoCalls;
+  const sw = $("accentSwatches"); sw.innerHTML = "";
+  for (const c of ACCENTS) {
+    const b = el("button", settings.accent === c ? "on" : ""); b.style.background = c; b.title = c;
+    b.onclick = () => { settings.accent = c; saveSettings(); applyLook(); renderSettings(); };
+    sw.append(b);
+  }
+  document.querySelectorAll("#sizeSeg button").forEach(b => b.classList.toggle("on", Number(b.dataset.size) === Number(settings.size)));
+  $("pwErr").textContent = ""; $("deleteErr").textContent = "";
+}
+document.querySelectorAll("[data-setting]").forEach(i => i.onchange = () => {
+  settings[i.dataset.setting] = i.checked; saveSettings();
+  if (i.dataset.setting === "invisible") {
+    sendLobby({ type: "invisible", on: i.checked });
+    toast(i.checked ? "You now appear offline 👻" : "You're visible again");
+  } else toast("Saved");
+});
+$("ringSelect").onchange = () => { settings.ring = $("ringSelect").value; saveSettings(); playRingOnce(); };
+$("ringPreview").onclick = () => { unlockAudio(); playRingOnce(); };
+$("whoCalls").onchange = () => {
+  settings.whoCalls = $("whoCalls").value; saveSettings();
+  toast({ everyone: "Anyone can call you", friends: "Only friends can call you", nobody: "Do not disturb is on 🌙" }[settings.whoCalls]);
+};
+document.querySelectorAll("#sizeSeg button").forEach(b => b.onclick = () => { settings.size = Number(b.dataset.size); saveSettings(); applyLook(); renderSettings(); });
+$("setEditPic").onclick = () => $("profileBtn").click();
+
+// Cameras
+async function listCams() {
+  try {
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    const sel = $("camSelect"); sel.innerHTML = '<option value="">Default camera</option>';
+    cams.forEach((c, i) => {
+      if (!c.deviceId) return;
+      const o = el("option", "", c.label || `Camera ${i + 1}`); o.value = c.deviceId;
+      if (c.deviceId === settings.cam) o.selected = true;
+      sel.append(o);
+    });
+  } catch {}
+}
+let camPreviewStream;
+function stopCamPreview() {
+  camPreviewStream?.getTracks().forEach(t => t.stop()); camPreviewStream = null;
+  $("camPreview").srcObject = null; $("camPreview").classList.add("hidden"); $("camTestBtn").textContent = "Preview camera";
+}
+$("camTestBtn").onclick = async () => {
+  if (camPreviewStream) return stopCamPreview();
+  try {
+    camPreviewStream = await navigator.mediaDevices.getUserMedia({ video: settings.cam ? { deviceId: { exact: settings.cam } } : { facingMode: "user" } });
+  } catch (e) { return toast(e.name === "NotFoundError" ? "No camera found" : "Camera blocked – allow it in browser settings"); }
+  $("camPreview").srcObject = camPreviewStream; $("camPreview").classList.remove("hidden");
+  $("camTestBtn").textContent = "Stop preview"; listCams();
+};
+$("camSelect").onchange = () => { settings.cam = $("camSelect").value; saveSettings(); if (camPreviewStream) { stopCamPreview(); $("camTestBtn").click(); } };
+
+// Account
+$("pwForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const current = $("pwCurrent").value, next = $("pwNew").value;
+  if (next.length < 6) return ($("pwErr").textContent = "New password must be at least 6 characters");
+  if (next !== $("pwNew2").value) return ($("pwErr").textContent = "The new passwords don't match");
+  const res = await fetch("/api/password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current, next }) }).catch(() => null);
+  const data = await res?.json().catch(() => ({})) || {};
+  if (!res?.ok) return ($("pwErr").textContent = data.error || "Couldn't change password");
+  $("pwCurrent").value = $("pwNew").value = $("pwNew2").value = ""; $("pwErr").textContent = "";
+  toast("Password changed ✅");
+};
+function signedOut(message) {
+  closeLobby(); clearInterval(presenceTimer); onlineSet = new Set();
+  me = null; profiles.clear(); dmWith = null; show("landing"); scrollTo(0, 0);
+  if (message) toast(message, 4000);
+}
+$("logoutBtn2").onclick = () => $("logoutBtn").click();
+$("logoutAllBtn").onclick = async () => {
+  if (!confirm("Log out of FaceChat on every device?")) return;
+  await fetch("/api/logout-all", { method: "POST" }).catch(() => {});
+  signedOut("Logged out everywhere");
+};
+$("deleteBtn").onclick = () => { $("deleteForm").classList.remove("hidden"); $("deletePw").focus(); };
+$("deleteCancel").onclick = () => { $("deleteForm").classList.add("hidden"); $("deletePw").value = ""; };
+$("deleteForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const res = await fetch("/api/delete-account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("deletePw").value }) }).catch(() => null);
+  const data = await res?.json().catch(() => ({})) || {};
+  if (!res?.ok) return ($("deleteErr").textContent = data.error || "Couldn't delete account");
+  $("deletePw").value = ""; $("deleteForm").classList.add("hidden");
+  signedOut("Your account has been deleted. Bye! 👋");
+};
+
+// ======================================================================
 // Sign up / Log in
 // ======================================================================
 let authMode = "signup";
@@ -718,7 +955,7 @@ function setAuthMode(mode) {
   $("passInput").autocomplete = mode === "signup" ? "new-password" : "current-password";
   $("authErr").textContent = "";
 }
-function openAuth(mode) { setAuthMode(mode); $("authModal").classList.remove("hidden"); setTimeout(() => $("userInput").focus(), 50); }
+function openAuth(mode) { setAuthMode(mode); $("authModal").classList.remove("hidden"); $("userInput").focus(); }
 function closeAuth() { $("authModal").classList.add("hidden"); }
 document.querySelectorAll("[data-auth]").forEach(b => b.onclick = () => openAuth(b.dataset.auth));
 $("authClose").onclick = closeAuth;
@@ -747,9 +984,8 @@ $("authForm").onsubmit = async (e) => {
   finally { $("authBtn").disabled = false; }
 };
 $("logoutBtn").onclick = async () => {
-  closeLobby(); clearInterval(presenceTimer); onlineSet = new Set();
   await fetch("/api/logout", { method: "POST" }).catch(() => {});
-  me = null; profiles.clear(); show("landing"); scrollTo(0, 0);
+  signedOut();
 };
 function loggedIn(name) {
   me = name;
@@ -777,18 +1013,23 @@ function beep(freq, start, len, vol = 0.2) {
   g.gain.setValueAtTime(vol, t + len - 0.05); g.gain.linearRampToValueAtTime(0, t + len);
   o.start(t); o.stop(t + len);
 }
+const RINGTONES = {
+  classic: () => { beep(880, 0, 0.35); beep(660, 0.4, 0.35); beep(880, 1.0, 0.35); beep(660, 1.4, 0.35); },
+  chime: () => { beep(1046, 0, 0.3, 0.15); beep(1318, 0.25, 0.3, 0.15); beep(1568, 0.5, 0.5, 0.15); beep(1046, 1.2, 0.3, 0.15); beep(1318, 1.45, 0.3, 0.15); beep(1568, 1.7, 0.5, 0.15); },
+  retro: () => { for (let i = 0; i < 8; i++) beep(i % 2 ? 620 : 820, i * 0.12, 0.1, 0.15); for (let i = 0; i < 8; i++) beep(i % 2 ? 620 : 820, 1.2 + i * 0.12, 0.1, 0.15); },
+  off: () => {},
+};
+function playRingOnce() { unlockAudio(); (RINGTONES[settings.ring] || RINGTONES.classic)(); }
 function startRing(incoming) {
   stopRing();
-  const play = incoming
-    ? () => { beep(880, 0, 0.35); beep(660, 0.4, 0.35); beep(880, 1.0, 0.35); beep(660, 1.4, 0.35); }
-    : () => { beep(440, 0, 0.9); beep(480, 0, 0.9); };
+  const play = incoming ? () => (RINGTONES[settings.ring] || RINGTONES.classic)() : () => { beep(440, 0, 0.9); beep(480, 0, 0.9); };
   play(); ringTimer = setInterval(play, incoming ? 3000 : 3500);
-  if (incoming && navigator.vibrate) navigator.vibrate([400, 200, 400]);
+  if (incoming && settings.vibrate && navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
 }
 function stopRing() { clearInterval(ringTimer); ringTimer = null; }
-const joinSound = () => { beep(660, 0, 0.12, 0.12); beep(990, 0.13, 0.15, 0.12); };
-const leaveSound = () => { beep(990, 0, 0.12, 0.12); beep(660, 0.13, 0.15, 0.12); };
-const msgSound = () => { beep(1046, 0, 0.09, 0.1); beep(1318, 0.1, 0.12, 0.1); };
+const joinSound = () => { if (settings.joinSounds) { beep(660, 0, 0.12, 0.12); beep(990, 0.13, 0.15, 0.12); } };
+const leaveSound = () => { if (settings.joinSounds) { beep(990, 0, 0.12, 0.12); beep(660, 0.13, 0.15, 0.12); } };
+const msgSound = () => { if (settings.msgSounds) { beep(1046, 0, 0.09, 0.1); beep(1318, 0.1, 0.12, 0.1); } };
 
 // ======================================================================
 // Lobby connection (online status, calls, messages)
@@ -829,14 +1070,17 @@ function queue(fn) { chain = chain.then(fn).catch(e => console.warn(e)); }
 // Camera, mic and connections
 // ======================================================================
 async function getMedia(kind, small) {
-  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  const audio = { echoCancellation: true, noiseSuppression: settings.noiseSup, autoGainControl: true };
   const chosen = store.get("mic", "");
   if (chosen) audio.deviceId = { ideal: chosen };
   const video = small
-    ? { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20 } }
-    : { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } };
+    ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20 } }
+    : { width: { ideal: 1280 }, height: { ideal: 720 } };
+  if (settings.cam) video.deviceId = { ideal: settings.cam }; else video.facingMode = "user";
   try {
-    return await navigator.mediaDevices.getUserMedia(kind === "video" ? { audio, video } : { audio });
+    const s = await navigator.mediaDevices.getUserMedia(kind === "video" ? { audio, video } : { audio });
+    if (settings.camOffStart) s.getVideoTracks().forEach(t => t.enabled = false);
+    return s;
   } catch (e) {
     if (kind === "video") {
       try { const s = await navigator.mediaDevices.getUserMedia({ audio }); toast("No camera – others will hear you but not see you"); return s; } catch {}
@@ -882,6 +1126,7 @@ let noAnswerTimer, clockTimer;
 async function onLobby(msg) {
   if (msg.type === "hello") {
     setOnline(true); unread = msg.unread || {}; convos = msg.convos || {};
+    if (typeof msg.invisible === "boolean") { settings.invisible = msg.invisible; saveSettings(); }
     startPresence(); updateMsgBadges();
     if (isShown("home")) renderHome();
     if (isShown("chats")) renderChatList();
@@ -924,6 +1169,13 @@ async function onLobby(msg) {
   // ----- Calls -----
   if (msg.type === "ring") {
     if (call || meet) { sendLobby({ to: msg.from, type: "busy", id: msg.id }); return; }
+    const blocked = settings.whoCalls === "nobody" || (settings.whoCalls === "friends" && !store.get(friendKey(), []).includes(msg.from));
+    if (blocked) {
+      sendLobby({ to: msg.from, type: "dnd", id: msg.id });
+      logCall({ peer: msg.from, kind: msg.kind === "video" ? "video" : "audio", outgoing: false });
+      if (isShown("home")) renderHistory();
+      return;
+    }
     call = { id: msg.id, peer: msg.from, kind: msg.kind === "video" ? "video" : "audio", outgoing: false, chat: [], unreadChat: 0 };
     setAv("inAvatar", call.peer);
     $("inWho").textContent = call.peer;
@@ -933,11 +1185,20 @@ async function onLobby(msg) {
     return;
   }
 
+  if (msg.type === "handled") {
+    if (call && !call.outgoing && !call.pc && call.id === msg.id) {
+      stopRing(); clearTimeout(noAnswerTimer); call = null; goHome();
+      toast("Call handled on your other device");
+    }
+    return;
+  }
+
   if (!call || msg.from !== call.peer || (msg.id && msg.id !== call.id)) return;
 
   if (msg.type === "nouser") return endCall(`There's no one called "${call.peer}"`);
   if (msg.type === "unavailable") return endCall(`${call.peer} isn't online right now`);
   if (msg.type === "busy") return endCall(`${call.peer} is on another call`);
+  if (msg.type === "dnd") return endCall(`${call.peer} isn't taking calls right now`);
   if (msg.type === "hangup") return endCall(call.pc ? "Call ended" : (call.outgoing ? `${call.peer} declined` : "Missed call"));
   if (msg.type === "chat") return receiveChat(call.peer, msg.text);
   if (msg.type === "react") return showReaction(msg.emoji, call.peer);
@@ -1037,6 +1298,7 @@ async function startCallMedia() {
   $("localVideo").classList.add("mirror");
   $("remoteVideo").classList.remove("contain");
   resetToggleButtons(); renderPanel();
+  if (call.stream.getVideoTracks()[0]?.enabled === false) markButtons("cam", true);
   setClock("Connecting…");
   show("call");
   updateCallView();
@@ -1155,6 +1417,12 @@ async function joinMeeting(code) {
   catch { return leaveMeeting(MIC_HELP); }
   if (!meet) return;
   addTile("me", me, meet.stream, true);
+  if (settings.joinMuted) {
+    meet.stream.getAudioTracks().forEach(t => t.enabled = false);
+    if (meet.stream.getAudioTracks().length) { markButtons("mic", true); myTile().querySelector(".tname").textContent = me + " (you) 🔇"; }
+  }
+  if (meet.stream.getVideoTracks()[0]?.enabled === false) markButtons("cam", true);
+  showMyVideo();
   if (!hasTouch) document.querySelectorAll('[data-act="flip"]').forEach(b => b.classList.add("hidden"));
   if (!meet.stream.getVideoTracks().length) document.querySelectorAll('#meeting [data-act="cam"], #meeting [data-act="flip"]').forEach(b => b.classList.add("hidden"));
   await getIce();
@@ -1254,6 +1522,7 @@ async function addPeer(id, name, iStart) {
     tuneQuality();
     await pc.setLocalDescription(await pc.createOffer());
     sendMeet({ to: id, type: "signal", description: pc.localDescription });
+    if (!camIsOn() && !meet.screen) tellCam(id);
   }
 }
 
@@ -1491,7 +1760,7 @@ document.querySelectorAll("[data-act]").forEach(btn => btn.onclick = async () =>
     $("reactPicker").classList.add("hidden");
     const opening = $("chatPanel").classList.contains("hidden");
     $("chatPanel").classList.toggle("hidden");
-    if (opening) { c.unreadChat = 0; renderPanel(); setTimeout(() => $("panelInput").focus(), 50); }
+    if (opening) { c.unreadChat = 0; renderPanel(); $("panelInput").focus(); }
     return;
   }
   if (act === "screen") return c.screen ? stopScreen() : startScreen();
@@ -1549,7 +1818,7 @@ function openDm(name) {
   checkPresence();
   if (unread[name]) { delete unread[name]; sendLobby({ type: "dmread", with: name }); updateMsgBadges(); }
   renderChatList();
-  if (!hasTouch) setTimeout(() => $("dmInput").focus(), 50);
+  if (!hasTouch) $("dmInput").focus();
 }
 function closeConvo() {
   dmWith = null;
@@ -1604,7 +1873,7 @@ $("newChatForm").onsubmit = (e) => {
 $("dmBack").onclick = closeConvo;
 $("dmVoice").onclick = () => placeCall("audio", dmWith);
 $("dmVideo").onclick = () => placeCall("video", dmWith);
-document.querySelectorAll(".tabsnav [data-page]").forEach(b => b.onclick = () => b.dataset.page === "chats" ? openChats() : goHome());
+document.querySelectorAll(".tabsnav [data-page]").forEach(b => b.onclick = () => ({ chats: openChats, settings: openSettings, home: goHome })[b.dataset.page]());
 $("brandHome").onclick = (e) => { e.preventDefault(); goHome(); };
 $("seeChats").onclick = () => openChats();
 function updateMsgBadges() {

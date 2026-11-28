@@ -10,6 +10,8 @@ A website for calling friends, like FaceTime in your browser.
 - **Chat, reactions and ✋ raise hand** during calls and meetings.
 - **Screen sharing** with 🖥️ (from a PC or Mac; iPads and phones can watch).
 - **Profile pictures:** tap your name at the top to upload a photo or pick an emoji and colour.
+- **Settings tab:** change password, log out everywhere, delete account, pick mic/camera, ringtones, do not disturb, appear offline, accent colour and text size.
+- You can be logged in on your iPad and PC at the same time: both ring.
 - Passwords are stored safely (hashed), never as plain text.
 
 Runs on Cloudflare's **free** plan.

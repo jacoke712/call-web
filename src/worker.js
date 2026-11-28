@@ -44,6 +44,26 @@ export default {
       return json({ ok: true }, 200, sessionCookie("", 0));
     }
 
+    // ----- Account settings -----
+    if (path === "/api/password" || path === "/api/logout-all" || path === "/api/delete-account") {
+      if (request.method !== "POST") return new Response("Use POST", { status: 405 });
+      const user = await currentUser(request, lobby);
+      if (!user) return json({ error: "Log in first" }, 401);
+      const token = getCookie(request, "sid");
+      let body = {};
+      try { body = await request.json(); } catch {}
+      if (path === "/api/password") {
+        const r = await lobby.changePassword(user, String(body.current || ""), String(body.next || ""));
+        return r.error ? json(r, 400) : json({ ok: true });
+      }
+      if (path === "/api/logout-all") {
+        await lobby.logoutAll(user, token);
+        return json({ ok: true }, 200, sessionCookie("", 0));
+      }
+      const r = await lobby.deleteAccount(user, String(body.password || ""), token);
+      return r.error ? json(r, 400) : json({ ok: true }, 200, sessionCookie("", 0));
+    }
+
     if (path === "/api/me") {
       const user = await currentUser(request, lobby);
       return json({ username: user });
@@ -188,15 +208,56 @@ export class Lobby extends DurableObject {
   async newSession(username) {
     const token = randomHex(32);
     await this.ctx.storage.put("sess:" + token, { username, exp: Date.now() + SESSION_DAYS * 86400_000 });
+    const list = (await this.ctx.storage.get("sessions:" + username)) || [];
+    list.push(token);
+    while (list.length > 20) await this.ctx.storage.delete("sess:" + list.shift());
+    await this.ctx.storage.put("sessions:" + username, list);
     return { username, token };
   }
 
   async logout(token) {
     const s = await this.ctx.storage.get("sess:" + token);
     await this.ctx.storage.delete("sess:" + token);
-    if (s) for (const ws of this.ctx.getWebSockets(s.username)) {
+    if (s) {
+      const list = ((await this.ctx.storage.get("sessions:" + s.username)) || []).filter(t => t !== token);
+      await this.ctx.storage.put("sessions:" + s.username, list);
+    }
+  }
+
+  async checkPassword(username, password) {
+    const user = await this.ctx.storage.get("user:" + username);
+    return !!user && password.length <= 200 && sameText(await hashPassword(password, user.salt), user.hash);
+  }
+
+  async changePassword(username, current, next) {
+    if (next.length < 6) return { error: "New password must be at least 6 characters" };
+    if (next.length > 200) return { error: "New password is too long" };
+    if (!(await this.checkPassword(username, current))) return { error: "Your current password is wrong" };
+    const user = await this.ctx.storage.get("user:" + username);
+    user.salt = randomHex(16);
+    user.hash = await hashPassword(next, user.salt);
+    await this.ctx.storage.put("user:" + username, user);
+    return { ok: true };
+  }
+
+  // Sign out on every device
+  async logoutAll(username, currentToken) {
+    const list = (await this.ctx.storage.get("sessions:" + username)) || [];
+    if (currentToken) list.push(currentToken);
+    for (const t of list) await this.ctx.storage.delete("sess:" + t);
+    await this.ctx.storage.delete("sessions:" + username);
+    for (const ws of this.ctx.getWebSockets(username)) {
       try { ws.close(4003, "logged out"); } catch {}
     }
+  }
+
+  async deleteAccount(username, password, currentToken) {
+    if (!(await this.checkPassword(username, password))) return { error: "Wrong password" };
+    await this.logoutAll(username, currentToken);
+    for (const k of ["user:", "profile:", "convos:", "unread:", "settings:", "fails:"]) {
+      await this.ctx.storage.delete(k + username);
+    }
+    return { ok: true };
   }
 
   async userForToken(token) {
@@ -234,17 +295,15 @@ export class Lobby extends DurableObject {
     const name = request.headers.get("X-User");
     if (!name) return new Response("Log in first", { status: 401 });
 
-    // Same person opening the site again: close their old tab.
-    for (const old of this.ctx.getWebSockets(name)) {
-      try { old.close(4000, "opened elsewhere"); } catch {}
-    }
+    // You can be logged in on several devices at once (iPad + PC): all of them ring.
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
+    const prefs = (await this.ctx.storage.get("settings:" + name)) || {};
     this.ctx.acceptWebSocket(server, [name]);
-    server.serializeAttachment({ name });
+    server.serializeAttachment({ name, invisible: !!prefs.invisible });
     const unread = (await this.ctx.storage.get("unread:" + name)) || {};
     const convos = (await this.ctx.storage.get("convos:" + name)) || {};
-    server.send(JSON.stringify({ type: "hello", name, unread, convos }));
+    server.send(JSON.stringify({ type: "hello", name, unread, convos, invisible: !!prefs.invisible }));
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -257,8 +316,18 @@ export class Lobby extends DurableObject {
     // Which of these people are online right now? (for the friends list)
     if (msg.type === "presence" && Array.isArray(msg.names)) {
       const online = msg.names.slice(0, 50).map(n => String(n).toLowerCase())
-        .filter(n => NAME_RE.test(n) && this.ctx.getWebSockets(n).length > 0);
+        .filter(n => NAME_RE.test(n) && this.ctx.getWebSockets(n).some(w => !w.deserializeAttachment()?.invisible));
       ws.send(JSON.stringify({ type: "presence", online }));
+      return;
+    }
+
+    // "Appear offline" setting
+    if (msg.type === "invisible") {
+      const on = !!msg.on;
+      for (const w of this.ctx.getWebSockets(from)) w.serializeAttachment({ name: from, invisible: on });
+      const prefs = (await this.ctx.storage.get("settings:" + from)) || {};
+      prefs.invisible = on;
+      await this.ctx.storage.put("settings:" + from, prefs);
       return;
     }
 
@@ -290,7 +359,8 @@ export class Lobby extends DurableObject {
       await store.put("unread:" + to, unread);
       const out = JSON.stringify({ type: "dm", from, text, at });
       for (const t of this.ctx.getWebSockets(to)) t.send(out);
-      ws.send(JSON.stringify({ type: "dmsent", to, text, at }));
+      const sent = JSON.stringify({ type: "dmsent", to, text, at });
+      for (const w of this.ctx.getWebSockets(from)) w.send(sent);   // shows on all my devices
       return;
     }
     if (msg.type === "dmhistory") {
@@ -319,6 +389,12 @@ export class Lobby extends DurableObject {
     delete msg.to;
     const out = JSON.stringify(msg);
     for (const t of targets) t.send(out);
+
+    // Answered or declined on one device: stop my other devices ringing
+    if (["accept", "hangup", "busy", "dnd"].includes(msg.type)) {
+      const handled = JSON.stringify({ type: "handled", id: msg.id, from: to });
+      for (const w of this.ctx.getWebSockets(from)) if (w !== ws) w.send(handled);
+    }
   }
 
   async webSocketClose() {}
